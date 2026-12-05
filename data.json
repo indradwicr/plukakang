@@ -13154,7 +13154,7 @@
     {
       "id": "item_8564d4854344",
       "brand": "seasonal",
-      "nama": "Roma Coklat 300gr",
+      "nama": "Roma Sandwich Coklat 300gr",
       "deskripsi": "",
       "sub": "kuker",
       "kategori": "",
@@ -13719,6 +13719,16 @@
       "sub": "kuker",
       "kategori": "",
       "raw": "20140022",
+      "konv": ""
+    },
+    {
+      "id": "item_a697fcf481144423",
+      "brand": "seasonal",
+      "nama": "Tango Milky Choco 220gr",
+      "deskripsi": "",
+      "sub": "kuker",
+      "kategori": "",
+      "raw": "20133363",
       "konv": ""
     }
   ]
