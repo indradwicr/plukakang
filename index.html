@@ -2255,6 +2255,40 @@ html:not([data-theme="light"]) .tools-badge i { color:rgba(255,255,255,.82) !imp
 @media(min-width:600px) { .home-quick-grid { grid-template-columns:1fr 1fr; } .home-dashboard { max-width:850px; } }
 @media(prefers-reduced-motion:no-preference) { .home-stat-card,.home-quick-action { transition:transform .16s ease,box-shadow .16s ease; } .home-quick-action:hover { transform:translateY(-2px); } }
 </style>
+
+<style id="plukakang-314-nav-fix">
+/* Search: hilangkan hanya bingkai persegi wrapper, bukan field input bulat. */
+#globalSearchBar,
+.sticky-search-bar {
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+#globalSearchBar::before,
+#globalSearchBar::after,
+.sticky-search-bar::before,
+.sticky-search-bar::after {
+  content: none !important;
+  display: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+/* Bottom navigation harus selalu berada di atas elemen mengambang lain. */
+nav.bottom-dock {
+  position: fixed !important;
+  z-index: 2147483000 !important;
+  isolation: isolate !important;
+}
+nav.bottom-dock .dock-main,
+nav.bottom-dock .dock-brand-action {
+  position: relative;
+  z-index: 1;
+}
+/* Sidebar alfabet tidak boleh menimpa navigasi bawah. */
+#alphabetNav { z-index: 90 !important; }
+#alphaBubble { z-index: 91 !important; }
+</style>
 </head>
 <body>
 
