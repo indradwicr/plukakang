@@ -889,6 +889,20 @@ body::before {
 .dock-tab.active { color: var(--acc); }
 .dock-tab-icon { font-size: 1.25rem; }
 
+
+/* 3.1.2: Brand is a compact utility action, not a third navigation tab. */
+.dock-brand-action {
+  position: relative; z-index: 2; flex: 0 0 42px; width: 42px; height: 42px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--w14); border-radius: 14px;
+  background: var(--w08); color: var(--docktab); font-size: 1rem;
+  cursor: pointer; margin-right: 6px;
+}
+.dock-brand-action:active { transform: scale(.94); }
+.dock-brand-action.active { color: var(--acc); background: var(--w16); }
+.bottom-dock { justify-content: flex-start; gap: 4px; }
+.bottom-dock .dock-tab { flex: 1 1 0; min-width: 0; }
+
 /* ===== TOAST (kapsul glass gelap) ===== */
 .toast-notification {
     position: fixed; bottom: calc(var(--dock-h) + 32px + env(safe-area-inset-bottom, 0px)); left: 50%;
@@ -1029,7 +1043,8 @@ body::before {
     border: 1px solid var(--glass-brd);
     box-shadow: var(--glass-spec), var(--glass-shadow);
     border-radius: 18px;
-    contain: layout style;
+    contain: none;
+    overflow: visible;
     /* TANPA overflow:hidden — overflow selain visible membuat wrapper jadi
        scroll-container sticky sehingga header tabel ikut tergelosor */
 }
@@ -1043,7 +1058,7 @@ table.kat-tbl tbody tr:last-child td { border-bottom: none; }
 table.kat-tbl tbody tr:last-child td:first-child { border-bottom-left-radius: 17px; }
 table.kat-tbl tbody tr:last-child td:last-child { border-bottom-right-radius: 17px; }
 table.kat-tbl thead tr.kat-h1 th {
-    position: sticky; top: calc(var(--kat-top, 64px) + var(--kat-chipsh, 50px));
+    position: -webkit-sticky; position: sticky; top: var(--kat-top, 64px);
     height: 32px; background: var(--kacc); color: #ffffff; z-index: 10;
     text-align: center; font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
     text-transform: uppercase; border-bottom: 1px solid var(--k28);
@@ -1051,7 +1066,7 @@ table.kat-tbl thead tr.kat-h1 th {
     box-shadow: inset 0 1px 0 var(--w25);
 }
 table.kat-tbl thead tr.kat-h2 th {
-    position: sticky; top: calc(var(--kat-top, 64px) + var(--kat-chipsh, 50px) + 32px);
+    position: -webkit-sticky; position: sticky; top: calc(var(--kat-top, 64px) + 32px);
     height: 24px; background: var(--kacc-deep); color: rgba(255, 255, 255, 0.92);
     z-index: 10; text-align: center; font-size: 9px; font-weight: 700;
     letter-spacing: 0.14em; text-transform: uppercase;
@@ -2259,20 +2274,7 @@ html:not([data-theme="light"]) .tools-badge i { color:rgba(255,255,255,.82) !imp
       <button type="button" class="app-update-later" id="appUpdateLater" aria-label="Nanti">Nanti</button>
     </section>
 
-    <!-- GREETING -->
-    <div id="greetingWrapper">
-       <div class="greeting-container">
-         <div class="greeting-date-time">
-             <span class="date-display" id="dateDisplay">📅</span>
-             <span class="time-display" id="timeDisplay">🕐</span>
-         </div>
-         <div class="greeting-divider"></div>
-         <div class="greeting-sapaan" id="sapaanDisplay">
-             <span class="greeting-icon" id="sapaanIcon">   ☀️</span>
-             <span id="sapaanText">Selamat Pagi, Tim PLU!</span>
-         </div>
-       </div>
-    </div>
+
 
 
     <!-- SEARCH BAR GLOBAL -->
@@ -2280,7 +2282,7 @@ html:not([data-theme="light"]) .tools-badge i { color:rgba(255,255,255,.82) !imp
        <div class="bar-title" id="barTitle">plukakang</div>
        <div class="search-field">
          <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
-         <input type="text" id="searchInput" class="search-input" placeholder="Cari nama barang atau PLU..." autocomplete="off" spellcheck="false">
+         <input type="text" id="searchInput" class="search-input" placeholder="Cari nama barang atau PLU di semua brand..." autocomplete="off" spellcheck="false">
          <button id="searchClearBtn" class="search-clear-btn"
 onclick="clearSearchInput()">✕</button>
        </div>
@@ -2372,7 +2374,22 @@ Kembali</button>
         <div class="tools-head-title">Tools</div>
         <div class="tools-head-sub">Alat kerja</div>
       </div>
-      <div class="tools-list" role="list">
+    <!-- GREETING -->
+    <div id="greetingWrapper">
+       <div class="greeting-container">
+         <div class="greeting-date-time">
+             <span class="date-display" id="dateDisplay">📅</span>
+             <span class="time-display" id="timeDisplay">🕐</span>
+         </div>
+         <div class="greeting-divider"></div>
+         <div class="greeting-sapaan" id="sapaanDisplay">
+             <span class="greeting-icon" id="sapaanIcon">   ☀️</span>
+             <span id="sapaanText">Selamat Pagi, Tim PLU!</span>
+         </div>
+       </div>
+    </div>
+
+            <div class="tools-list" role="list">
         <button class="tools-row" type="button" onclick="openTool('plu')">
           <span class="tools-badge badge-blue"><i class="fas fa-calculator"></i></span>
           <span class="tools-row-copy"><b>Kalkulator PC</b><small>Gramasi, biang kopi, plastik seal</small></span>
@@ -2739,9 +2756,8 @@ Kembali</button>
 <!-- BOTTOM NAVIGATION -->
 <nav class="bottom-dock">
   <span class="dock-lens" id="dockLens" aria-hidden="true"></span>
-  <button class="dock-tab" id="dock-home" onclick="switchTab('katalog'); openKatSheet();">
-    <i class="fas fa-store dock-tab-icon"></i>
-    <span>Brand</span>
+  <button class="dock-brand-action" id="dock-home" type="button" onclick="switchTab('katalog'); openKatSheet();" aria-label="Pilih brand" title="Pilih brand">
+    <i class="fas fa-store"></i>
   </button>
   <button class="dock-tab active" id="dock-katalog" onclick="switchTab('katalog')">
     <i class="fas fa-search dock-tab-icon"></i>
@@ -3028,7 +3044,6 @@ function switchTab(tab) {
 
     if (tab === 'home') {
         $('homeView').style.display = 'block';
-        $('greetingWrapper').classList.remove('hidden');
         $('globalSearchBar').style.display = '';
         currentView = 'home';
         currentBrand = '';
@@ -3040,6 +3055,7 @@ function switchTab(tab) {
         syncKatTop();
     } else if (tab === 'tools') {
         $('toolsView').style.display = 'block';
+        $('greetingWrapper').classList.remove('hidden');
         $('globalSearchBar').style.display = 'none';
         currentView = 'tools';
     } else if (tab === 'kalkulator') {
@@ -3595,7 +3611,7 @@ function renderSidebarPlu(filter) {
       ================================================================ */
   var PLUKAKANG_DB_NAME = 'plukakang_offline_v1';
   var PLUKAKANG_DB_STORE = 'appdata';
-  var PLUKAKANG_APP_VERSION = '3.1.0';
+  var PLUKAKANG_APP_VERSION = '3.1.2';
   var plukakangDbPromise = null;
 
   function openPlukakangDB() {
@@ -4368,7 +4384,9 @@ escapeHtml(item.konv) + '">' + item.konv + '</button>' : '-';
       opts = opts || {};
       var canvas = $('katGroups');
       var query = $('searchInput').value.toLowerCase().trim();
-      var all = katalogData[currentSheet] || [];
+      /* Saat mengetik, cakupan selalu seluruh database lintas brand.
+         Saat kolom kosong, pilihan Brand Selector tetap menjadi filter katalog. */
+      var all = query !== '' ? DATABASE : (katalogData[currentSheet] || []);
       var items = all;
 
       if (query !== '') {
@@ -4388,11 +4406,11 @@ escapeHtml(item.konv) + '">' + item.konv + '</button>' : '-';
             (query !== '' ? 'Barang yang Anda cari tidak ditemukan.' : 'Tidak ada PLU di brand ini.') +
           '</div>';
       } else {
-          html = katPackGroups(katBuildBands(currentSheet, items)).map(katRenderBlock).join('');
+          html = katRenderBlock(katBuildBands(query !== '' ? 'all' : currentSheet, items), query !== '' ? 'all' : currentSheet);
       }
 
       var cnt = $('katalogCounter');
-      var cntTxt = items.length + ' Item';
+      var cntTxt = items.length + (query !== '' ? ' Item · Semua Brand' : ' Item');
       if (cnt.textContent !== cntTxt) {
           cnt.textContent = cntTxt;
           cnt.classList.remove('bump'); void cnt.offsetWidth; cnt.classList.add('bump');
@@ -4532,8 +4550,7 @@ if (pluBtn) {
       if (!sb) return;
       var h = Math.round(sb.getBoundingClientRect().height) + 4;
       document.documentElement.style.setProperty('--kat-top', h + 'px');
-      var ch = $('katChipsBar');
-      if (ch) document.documentElement.style.setProperty('--kat-chipsh', Math.round(ch.offsetHeight) + 'px');
+      document.documentElement.style.setProperty('--kat-chipsh', '0px');
   }
   window.addEventListener('resize', function() {
       if (currentView === 'katalog') syncKatTop();
@@ -4710,7 +4727,7 @@ currentBrand);
         });
     } else if (currentView === 'katalog') {
         var queryKatalog = $('searchInput').value.toLowerCase().trim();
-        items = katalogData[currentSheet] || [];
+        items = queryKatalog !== '' ? DATABASE : (katalogData[currentSheet] || []);
         if (queryKatalog !== '') {
             items = items.filter(function(item) {
                 var searchString = (item.nama + ' ' + (item.raw || '') + ' ' + (item.konv || '')).toLowerCase();

@@ -1,6 +1,6 @@
 const CACHE_PREFIX = 'plukakang-';
-const SHELL_CACHE = 'plukakang-shell-v3.1.1';
-const RUNTIME_CACHE = 'plukakang-runtime-v3.1.1';
+const SHELL_CACHE = 'plukakang-shell-3.1.2';
+const RUNTIME_CACHE = 'plukakang-runtime-v3.1.2';
 const APP_SHELL = ['/', '/index.html', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png'];
 const DATA_PATHS = ['/data.json', '/version.json'];
 
