@@ -2395,6 +2395,10 @@ Kembali</button>
         </button>
       </div>
     </section>
+    <!-- Hidden compatibility container for legacy chip handlers.
+         Visible brand selection is exclusively the Brand Selector bottom sheet. -->
+    <div id="katChips" hidden aria-hidden="true"></div>
+
     <!-- ===== BOTTOM SHEET DAFTAR SHEET (KATALOG) ===== -->
     <div class="katsheet-backdrop" id="katsheetBackdrop"></div>
     <div class="katsheet" id="katsheetMenu" role="dialog" aria-label="Daftar sheet">
@@ -2735,7 +2739,7 @@ Kembali</button>
 <!-- BOTTOM NAVIGATION -->
 <nav class="bottom-dock">
   <span class="dock-lens" id="dockLens" aria-hidden="true"></span>
-  <button class="dock-tab" id="dock-home" onclick="switchTab('home')">
+  <button class="dock-tab" id="dock-home" onclick="switchTab('katalog'); openKatSheet();">
     <i class="fas fa-store dock-tab-icon"></i>
     <span>Brand</span>
   </button>
