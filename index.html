@@ -973,6 +973,11 @@ body::before {
 .kat-bigsub { font-size: 13px; font-weight: 500; color: var(--text-muted); margin-top: 4px; font-variant-numeric: tabular-nums; display: inline-block; transform-origin: left center; }
 .kat-hero-btns { display: flex; gap: 8px; flex: none; }
 .kat-hero-btns .icon-action-btn { width: 36px; height: 36px; font-size: 0.82rem; }
+.kat-brand-selector { min-height:40px; max-width:min(58vw,250px); display:inline-flex; align-items:center; gap:9px; padding:0 13px; border:1px solid var(--glass-brd); border-radius:13px; background:var(--card-white); color:var(--text-main); box-shadow:inset 0 1px 0 var(--w12); font-family:inherit; font-size:12px; font-weight:600; line-height:1.2; cursor:pointer; }
+.kat-brand-selector span:nth-child(2) { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.kat-brand-selector > i { color:var(--text-muted); font-size:10px; }
+.kat-selector-dot { width:8px; height:8px; border-radius:50%; flex:none; background:#8e8e93; }
+#katChipsBar { display:none !important; }
 .kat-swap { animation: katFade 0.28s ease both; }
 @keyframes katFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
@@ -2282,29 +2287,10 @@ onclick="clearSearchInput()">✕</button>
     </div>
 
 
-    <!-- ===== HOME VIEW ===== -->
+    <!-- ===== BRAND DIRECTORY (SECONDARY VIEW) ===== -->
     <main id="homeView">
-       <section class="home-dashboard" aria-label="Ringkasan plukakang">
-         <div class="home-dashboard-head">
-           <div><span class="home-eyebrow">WORKSPACE</span><h1>Ringkasan</h1><p>Semua kebutuhan PLU dalam satu tempat.</p></div>
-           <div class="home-live-mark"><i class="fas fa-chart-simple"></i></div>
-         </div>
-         <div class="home-stat-grid">
-           <article class="home-stat-card home-stat-primary"><span class="home-stat-label">Total produk</span><strong id="homeProductCount">—</strong><small>Data katalog</small></article>
-           <article class="home-stat-card"><span class="home-stat-label">Brand aktif</span><strong id="homeBrandCount">—</strong><small>Kategori brand</small></article>
-         </div>
-         <div class="home-quick-title"><span>Akses cepat</span><small>Langsung ke fitur</small></div>
-         <div class="home-quick-grid">
-           <button class="home-quick-action" type="button" onclick="switchTab('katalog')"><span class="home-quick-icon quick-blue"><i class="fas fa-magnifying-glass"></i></span><span><b>Cari produk</b><small>Nama, RAW, KONV, PLU</small></span><i class="fas fa-chevron-right"></i></button>
-           <button class="home-quick-action" type="button" onclick="switchTab('tools')"><span class="home-quick-icon quick-violet"><i class="fas fa-toolbox"></i></span><span><b>Buka tools</b><small>Kalkulator, SO, lembur</small></span><i class="fas fa-chevron-right"></i></button>
-         </div>
-         <div class="home-recent" id="homeRecentWrap" hidden>
-           <div class="home-quick-title"><span>Produk dalam katalog</span><small id="homeRecentMeta">Cuplikan katalog</small></div>
-           <div id="homeRecentList" class="home-recent-list"></div>
-         </div>
-       </section>
        <div class="section-bar home-brand-heading">
-         <span class="section-title">Kategori Brand</span>
+         <span class="section-title">Semua Brand</span>
          <span class="item-count-chip" id="homeBrandCountLabel"></span>
        </div>
        <section class="brand-grid" id="brandGrid"></section>
@@ -2368,11 +2354,11 @@ Kembali</button>
              <p class="kat-bigsub" id="katalogCounter">0 Item</p>
           </div>
           <div class="kat-hero-btns">
-             <button class="icon-action-btn" id="katMenuBtn" aria-label="Daftar sheet"><i class="fas fa-list-ul"></i></button>
+             <button class="kat-brand-selector" id="katMenuBtn" type="button" aria-label="Pilih cakupan brand" aria-haspopup="dialog">
+               <span class="kat-selector-dot" id="katSelectorDot"></span><span id="katSelectorLabel">Semua Brand</span><i class="fas fa-chevron-down"></i>
+             </button>
           </div>
        </div>
-
-       <div class="kat-chips" id="katChipsBar"><div class="kat-chips-row" id="katChips"></div></div>
 
        <div class="kat-groups" id="katGroups"></div>
        <div class="kat-note" id="katNote">Ketuk sel PLU untuk menyalin &middot; ketuk deskripsi untuk menyalin PLU RAW-nya.</div>
@@ -2413,7 +2399,7 @@ Kembali</button>
     <div class="katsheet-backdrop" id="katsheetBackdrop"></div>
     <div class="katsheet" id="katsheetMenu" role="dialog" aria-label="Daftar sheet">
        <div class="katsheet-grab"></div>
-       <div class="katsheet-title">Daftar Sheet</div>
+       <div class="katsheet-title">Pilih Cakupan Brand</div>
        <div id="katsheetRows"></div>
     </div>
 
@@ -2749,12 +2735,12 @@ Kembali</button>
 <!-- BOTTOM NAVIGATION -->
 <nav class="bottom-dock">
   <span class="dock-lens" id="dockLens" aria-hidden="true"></span>
-  <button class="dock-tab active" id="dock-home" onclick="switchTab('home')">
-    <i class="fas fa-home dock-tab-icon"></i>
-    <span>Home</span>
+  <button class="dock-tab" id="dock-home" onclick="switchTab('home')">
+    <i class="fas fa-store dock-tab-icon"></i>
+    <span>Brand</span>
   </button>
-  <button class="dock-tab" id="dock-katalog" onclick="switchTab('katalog')">
-    <i class="fas fa-layer-group dock-tab-icon"></i>
+  <button class="dock-tab active" id="dock-katalog" onclick="switchTab('katalog')">
+    <i class="fas fa-search dock-tab-icon"></i>
     <span>Katalog</span>
   </button>
   <button class="dock-tab" id="dock-tools" onclick="switchTab('tools')">
@@ -4122,9 +4108,15 @@ escapeHtml(item.konv) + '">' + item.konv + '</button>' : '-';
 
   function katUpdateHero() {
       var t = $('katTitle');
-      var label = (currentSheet === 'all') ? 'Katalog' : (BRAND_NAMES[currentSheet] || currentSheet);
-      t.textContent = label;
-      document.title = 'plukakang - ' + label;
+      var label = (currentSheet === 'all') ? 'Semua Brand' : (BRAND_NAMES[currentSheet] || currentSheet);
+      t.textContent = 'Katalog';
+      var selectorLabel = $('katSelectorLabel');
+      var selectorDot = $('katSelectorDot');
+      if (selectorLabel) selectorLabel.textContent = label;
+      if (selectorDot) selectorDot.style.background = currentSheet === 'all' ? '#8e8e93' : (KAT_BRAND_COLORS[currentSheet] || '#8e8e93');
+      var selector = $('katMenuBtn');
+      if (selector) selector.setAttribute('aria-label', 'Cakupan pencarian: ' + label + '. Pilih brand');
+      document.title = 'plukakang - Katalog';
       t.classList.remove('kat-swap'); void t.offsetWidth; t.classList.add('kat-swap');
       updateBarTitle();
   }
@@ -4149,7 +4141,6 @@ escapeHtml(item.konv) + '">' + item.konv + '</button>' : '-';
       for (var j = 0; j < rows.length; j++) {
           rows[j].classList.toggle('on', rows[j].dataset.sheet === brand);
       }
-      katScrollActiveChip();
       katUpdateHero();
       applyKatAccent(brand);
       _katalogCache.key = '';
@@ -6103,7 +6094,8 @@ function initKcAlpha() {
   registerPlukakangServiceWorker();
   setConnectionStatus(navigator.onLine ? 'syncing' : 'offline');
   loadData().then(function(success) {
-    /* Jalankan pemeriksaan berkala meskipun data awal gagal dimuat. */
+    /* Katalog menjadi halaman awal; renderKatalog memulihkan brand terakhir dari localStorage. */
+    switchTab('katalog');
     startPlukakangAutoUpdate();
   });
   initAlphabetNavEvents();

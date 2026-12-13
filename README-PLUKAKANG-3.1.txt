@@ -35,9 +35,19 @@
 6. Uji update Service Worker pada Preview.
 7. Jangan merge ke Production sebelum semua pengujian lolos.
 
-## Stage 2 — Home Dashboard
-- Ringkasan total produk dan brand dihitung langsung dari katalog yang berhasil dimuat; tidak memakai angka statis.
-- Akses cepat menuju Katalog dan Tools.
-- Cuplikan empat entri katalog ditampilkan dari data aktual.
-- Kartu brand lama tetap dipertahankan sebagai jalur navigasi utama kategori.
-- Tidak menambah tab navigasi baru dan tidak mengubah format database V4.
+## Stage 2 — Utility-First Catalog Workspace
+- Halaman awal aplikasi langsung membuka Katalog, bukan dashboard statistik.
+- Pencarian global dipertahankan untuk nama produk, PLU RAW, dan PLU KONV.
+- Pemilih brand menggunakan satu tombol selector yang membuka bottom sheet; deretan chip horizontal disembunyikan agar tidak memenuhi ruang.
+- Cakupan pencarian terakhir (Semua Brand atau brand tertentu) disimpan di localStorage dan dipulihkan saat Katalog dibuka kembali.
+- Pilihan cakupan ditampilkan pada tombol selector agar pengguna selalu tahu sedang mencari di brand mana.
+- Halaman Brand tetap tersedia sebagai direktori sekunder; Tools tidak diubah.
+- Database V4, IndexedDB offline catalog, dan API publish tidak diubah.
+- Cache Service Worker dinaikkan ke v3.1.1 agar perubahan app shell dikenali sebagai update baru.
+
+## Spesifikasi interaksi pencarian
+1. Default cakupan mengikuti pilihan terakhir pengguna; instalasi baru memakai Semua Brand.
+2. Memilih brand dari selector langsung memperbarui daftar produk dan menyimpan cakupan tersebut.
+3. Pencarian mencocokkan nama, RAW, dan KONV; angka PLU ikut terdeteksi melalui pencocokan teks yang sama.
+4. Mengosongkan kolom pencarian tidak mengubah brand yang dipilih.
+5. Berpindah tab dan kembali ke Katalog memulihkan brand terakhir; kolom query dikosongkan agar tidak menyisakan filter lama.
