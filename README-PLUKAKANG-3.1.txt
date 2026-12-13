@@ -34,3 +34,10 @@
 5. Uji offline setelah satu kali load online: buka ulang aplikasi dan cari produk.
 6. Uji update Service Worker pada Preview.
 7. Jangan merge ke Production sebelum semua pengujian lolos.
+
+## Stage 2 — Home Dashboard
+- Ringkasan total produk dan brand dihitung langsung dari katalog yang berhasil dimuat; tidak memakai angka statis.
+- Akses cepat menuju Katalog dan Tools.
+- Cuplikan empat entri katalog ditampilkan dari data aktual.
+- Kartu brand lama tetap dipertahankan sebagai jalur navigasi utama kategori.
+- Tidak menambah tab navigasi baru dan tidak mengubah format database V4.
