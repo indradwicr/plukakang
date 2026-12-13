@@ -851,58 +851,55 @@ body::before {
     box-shadow: 0 6px 20px rgba(10, 132, 255, 0.4), inset 0 1px 0 var(--w30);
 }
 
-/* ===== BOTTOM DOCK — kapsul glass mengambang + lens meluncur ===== */
+/* ===== BOTTOM NAV 3.1.3 — icon-only capsule + separate Brand action ===== */
 .bottom-dock {
     position: fixed; bottom: calc(12px + env(safe-area-inset-bottom, 0px));
     left: 50%; transform: translateX(-50%);
-    width: calc(100% - 28px); max-width: 452px;
-    height: var(--dock-h);
+    width: calc(100% - 56px); max-width: 430px;
+    height: 68px; background: transparent; border: 0; box-shadow: none;
+    display: flex; align-items: center; gap: 10px;
+    z-index: 100; padding: 0;
+}
+.dock-main {
+    position: relative; flex: 1 1 auto; min-width: 0; height: 68px;
+    display: flex; align-items: center; justify-content: space-around;
+    padding: 0 10px; border-radius: 999px;
     background: var(--dockbg);
     -webkit-backdrop-filter: saturate(1.8) blur(36px);
     backdrop-filter: saturate(1.8) blur(36px);
     border: 1px solid var(--w14);
-    border-radius: calc(var(--dock-h) / 2);
     box-shadow: inset 0 1px 0 var(--w16), 0 14px 44px var(--k60);
-    display: flex; justify-content: space-around; align-items: center;
-    z-index: 100; padding: 0 8px;
 }
 .dock-lens {
-    position: absolute; left: 0; top: 7px;
-    height: calc(var(--dock-h) - 14px);
-    width: 0; border-radius: 20px;
+    position: absolute; left: 0; top: 8px;
+    height: 52px; width: 0; border-radius: 999px;
     background: var(--w16);
     box-shadow: inset 0 1px 0 var(--w24), 0 3px 14px var(--k45);
     opacity: 0; pointer-events: none; z-index: 0;
 }
 .dock-lens.ready { transition: transform 0.42s var(--spring), width 0.42s var(--spring); opacity: 1; }
 .dock-tab {
-    position: relative; z-index: 1;
-    flex: 1; height: calc(var(--dock-h) - 14px);
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 3px; cursor: pointer; color: var(--docktab);
-    font-size: 10px; font-weight: 600; letter-spacing: 0.1px;
-    border: none; background: none; border-radius: 20px;
-    padding: 6px 8px;
+    position: relative; z-index: 1; flex: 1 1 0; min-width: 0;
+    height: 52px; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; color: var(--docktab); font-size: 0;
+    border: none; background: none; border-radius: 999px; padding: 0 8px;
     transition: color 0.15s ease, transform 0.1s ease;
 }
-.dock-tab:active { transform: scale(0.94); }
+.dock-tab:active { transform: scale(0.92); }
 .dock-tab.active { color: var(--acc); }
-.dock-tab-icon { font-size: 1.25rem; }
-
-
-/* 3.1.2: Brand is a compact utility action, not a third navigation tab. */
+.dock-tab-icon { font-size: 1.55rem; }
 .dock-brand-action {
-  position: relative; z-index: 2; flex: 0 0 42px; width: 42px; height: 42px;
-  display: inline-flex; align-items: center; justify-content: center;
-  border: 1px solid var(--w14); border-radius: 14px;
-  background: var(--w08); color: var(--docktab); font-size: 1rem;
-  cursor: pointer; margin-right: 6px;
+    flex: 0 0 68px; width: 68px; height: 68px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid var(--w14); border-radius: 50%;
+    background: var(--dockbg); color: var(--docktab); font-size: 1.55rem;
+    -webkit-backdrop-filter: saturate(1.8) blur(36px);
+    backdrop-filter: saturate(1.8) blur(36px);
+    box-shadow: inset 0 1px 0 var(--w16), 0 14px 44px var(--k60);
+    cursor: pointer;
 }
-.dock-brand-action:active { transform: scale(.94); }
+.dock-brand-action:active { transform: scale(.92); }
 .dock-brand-action.active { color: var(--acc); background: var(--w16); }
-.bottom-dock { justify-content: flex-start; gap: 4px; }
-.bottom-dock .dock-tab { flex: 1 1 0; min-width: 0; }
-
 /* ===== TOAST (kapsul glass gelap) ===== */
 .toast-notification {
     position: fixed; bottom: calc(var(--dock-h) + 32px + env(safe-area-inset-bottom, 0px)); left: 50%;
@@ -2754,18 +2751,18 @@ Kembali</button>
 
 
 <!-- BOTTOM NAVIGATION -->
-<nav class="bottom-dock">
-  <span class="dock-lens" id="dockLens" aria-hidden="true"></span>
+<nav class="bottom-dock" aria-label="Navigasi utama">
+  <div class="dock-main">
+    <span class="dock-lens" id="dockLens" aria-hidden="true"></span>
+    <button class="dock-tab active" id="dock-katalog" type="button" onclick="switchTab('katalog')" aria-label="Katalog" title="Katalog">
+      <i class="fas fa-search dock-tab-icon" aria-hidden="true"></i>
+    </button>
+    <button class="dock-tab" id="dock-tools" type="button" onclick="switchTab('tools')" aria-label="Tools" title="Tools">
+      <i class="fas fa-wrench dock-tab-icon" aria-hidden="true"></i>
+    </button>
+  </div>
   <button class="dock-brand-action" id="dock-home" type="button" onclick="switchTab('katalog'); openKatSheet();" aria-label="Pilih brand" title="Pilih brand">
-    <i class="fas fa-store"></i>
-  </button>
-  <button class="dock-tab active" id="dock-katalog" onclick="switchTab('katalog')">
-    <i class="fas fa-search dock-tab-icon"></i>
-    <span>Katalog</span>
-  </button>
-  <button class="dock-tab" id="dock-tools" onclick="switchTab('tools')">
-    <i class="fas fa-wrench dock-tab-icon"></i>
-    <span>Tools</span>
+    <i class="fas fa-store" aria-hidden="true"></i>
   </button>
 </nav>
 
@@ -3611,7 +3608,7 @@ function renderSidebarPlu(filter) {
       ================================================================ */
   var PLUKAKANG_DB_NAME = 'plukakang_offline_v1';
   var PLUKAKANG_DB_STORE = 'appdata';
-  var PLUKAKANG_APP_VERSION = '3.1.2';
+  var PLUKAKANG_APP_VERSION = '3.1.3';
   var plukakangDbPromise = null;
 
   function openPlukakangDB() {
