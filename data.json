@@ -1368,7 +1368,7 @@
       "deskripsi": "",
       "sub": "sarana",
       "kategori": "sarana",
-      "raw": "20136980",
+      "raw": "20143028",
       "konv": ""
     },
     {
@@ -5168,8 +5168,8 @@
       "deskripsi": "",
       "sub": "sarana",
       "kategori": "sarana",
-      "raw": "20143049",
-      "konv": "20143048"
+      "raw": "20143023",
+      "konv": ""
     },
     {
       "id": "item_1c8260e0d90a",
@@ -13729,6 +13729,66 @@
       "sub": "kuker",
       "kategori": "",
       "raw": "20133363",
+      "konv": ""
+    },
+    {
+      "id": "item_6ac23d1379054102",
+      "brand": "seasonal",
+      "nama": "Regal Marie Nusantara",
+      "deskripsi": "",
+      "sub": "kuker",
+      "kategori": "",
+      "raw": "20132735",
+      "konv": ""
+    },
+    {
+      "id": "item_5a6e282837024e43",
+      "brand": "seasonal",
+      "nama": "Good Time Matcha",
+      "deskripsi": "",
+      "sub": "kuker",
+      "kategori": "",
+      "raw": "20143861",
+      "konv": ""
+    },
+    {
+      "id": "item_de003f76df364f69",
+      "brand": "seasonal",
+      "nama": "Oreo Family Selection 213.2 g",
+      "deskripsi": "",
+      "sub": "kuker",
+      "kategori": "",
+      "raw": "20140008",
+      "konv": ""
+    },
+    {
+      "id": "item_8321985805e8400d",
+      "brand": "seasonal",
+      "nama": "Ole-Ole 600gr",
+      "deskripsi": "",
+      "sub": "kuker",
+      "kategori": "",
+      "raw": "20015927",
+      "konv": ""
+    },
+    {
+      "id": "item_3273a1096d5047e7",
+      "brand": "seasonal",
+      "nama": "Ole-Ole 250gr",
+      "deskripsi": "",
+      "sub": "all",
+      "kategori": "",
+      "raw": "20015947",
+      "konv": ""
+    },
+    {
+      "id": "item_d870ad70ef4f4498",
+      "brand": "seasonal",
+      "nama": "Hock Guan 650gr",
+      "deskripsi": "",
+      "sub": "kuker",
+      "kategori": "",
+      "raw": "20120655",
       "konv": ""
     }
   ]
