@@ -2168,8 +2168,25 @@ html:not([data-theme="light"]) .tools-badge i { color:rgba(255,255,255,.82) !imp
   z-index: 30;
 }
 #detailView .kat-home-groups table.kat-tbl thead th { background-clip: padding-box; }
-</style></style>
-<script>try{if(localStorage.getItem('plukakang_theme')==='light'){document.documentElement.setAttribute('data-theme','light');}}catch(e){}</script>
+
+/* ===== 3.1 CONNECTION + UPDATE STATUS ===== */
+.head-btns { display:flex; align-items:center; gap:8px; }
+.connection-pill { display:inline-flex; align-items:center; gap:6px; min-height:30px; padding:0 10px; border:1px solid var(--glass-brd); border-radius:999px; background:var(--w06); color:var(--text-muted); font-size:10.5px; font-weight:700; white-space:nowrap; }
+.connection-pill i { font-size:7px; color:var(--amber); }
+.connection-pill.is-online i { color:var(--green); }
+.connection-pill.is-offline i { color:var(--amber); }
+.connection-pill.is-syncing i { color:var(--acc); }
+.app-update-banner { margin:0 0 14px; padding:12px; display:flex; align-items:center; gap:9px; border:1px solid var(--glass-brd); border-radius:16px; background:var(--card-white); box-shadow:var(--glass-spec); }
+.app-update-banner[hidden] { display:none !important; }
+.app-update-copy { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
+.app-update-copy b { color:var(--text-main); font-size:12px; }
+.app-update-copy span { color:var(--text-muted); font-size:10.5px; line-height:1.4; }
+#appUpdateButton { border:0; border-radius:10px; padding:8px 11px; background:var(--acc); color:#fff; font-size:11px; font-weight:700; white-space:nowrap; }
+.app-update-later { border:0; background:transparent; color:var(--text-muted); font-size:10px; padding:6px 2px; }
+@media (max-width:360px) { .connection-pill { padding:0 7px; } .connection-pill span { display:none; } }
+
+</style>
+<script>try{var _pt=localStorage.getItem('plukakang_theme');if(_pt==='light'||(!_pt&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)){document.documentElement.setAttribute('data-theme','light');}}catch(e){}</script>
 </head>
 <body>
 
@@ -2190,10 +2207,16 @@ html:not([data-theme="light"]) .tools-badge i { color:rgba(255,255,255,.82) !imp
           </div>
         </div>
        <div class="head-btns">
+         <span class="connection-pill is-checking" id="connectionStatus" role="status" aria-live="polite"><i class="fas fa-circle"></i><span>Memeriksa</span></span>
          <button class="icon-action-btn" id="headThemeBtn" onclick="toggleTheme()" aria-label="Ganti tema terang/gelap"><i class="fas fa-sun" id="themeIco"></i></button>
        </div>
     </header>
 
+    <section class="app-update-banner" id="appUpdateBanner" hidden aria-live="polite">
+      <div class="app-update-copy"><b>Pembaruan aplikasi tersedia</b><span id="appUpdateText">Versi baru siap dipasang.</span></div>
+      <button type="button" id="appUpdateButton">Perbarui</button>
+      <button type="button" class="app-update-later" id="appUpdateLater" aria-label="Nanti">Nanti</button>
+    </section>
 
     <!-- GREETING -->
     <div id="greetingWrapper">
@@ -3494,78 +3517,137 @@ function renderSidebarPlu(filter) {
       catch (err) { console.warn('Versi katalog tidak dapat disimpan di perangkat:', err); }
   }
 
-  function loadData() {
-      return fetch('data.json?v=' + Date.now(), { cache: 'no-store' })
-        .then(function(res) {
-             if (!res.ok) throw new Error('HTTP ' + res.status);
-             return res.json();
-        })
-        .then(function(data) {
-             var items = data, meta = null;
-             if (data && !Array.isArray(data) && typeof data === 'object') {
-               if (data.v === 4 && Array.isArray(data.items)) {
-                 items = data.items;
-               } else if (Array.isArray(data.items)) {
-                 items = data.items;
-               } else if (data.v === 3 && Array.isArray(data.products)) {
-                 /* V3: satu Master Product dapat memiliki banyak relasi brand.
-                    Normalisasi ke bentuk item lama hanya untuk kebutuhan tampilan
-                    katalog/kalkulator; data.json asli tidak diubah. */
-                 items = [];
-                 data.products.forEach(function(product) {
-                   if (!product || !Array.isArray(product.brands)) return;
-                   product.brands.forEach(function(rel) {
-                     if (!rel) return;
-                     items.push({
-                       product_id: product.id || '',
-                       nama: product.nama || '',
-                       deskripsi: product.deskripsi || '',
-                       brand: rel.brand || '',
-                       sub: rel.sub || '',
-                       kategori: rel.kategori || '',
-                       raw: rel.raw || '',
-                       konv: rel.konv || ''
-                     });
-                   });
-                 });
-               }
-               if (Array.isArray(data.brands) && data.brands.length) { meta = data.brands; }
-             }
-             if (!Array.isArray(items)) throw new Error('Format data.json tidak valid: harus memiliki items V4.');
+  /* ================================================================
+      OFFLINE DATA STORE — IndexedDB
+      Cache data V4 terakhir yang berhasil divalidasi.
+      ================================================================ */
+  var PLUKAKANG_DB_NAME = 'plukakang_offline_v1';
+  var PLUKAKANG_DB_STORE = 'appdata';
+  var PLUKAKANG_APP_VERSION = '3.1.0';
+  var plukakangDbPromise = null;
 
-             if (meta) { syncMeta(meta); renderBrandGrid(); }
-             items.sort(function(a, b) {
-               return String(a.nama || '').toLowerCase().localeCompare(String(b.nama || '').toLowerCase());
-             });
-             DATABASE = items;
+  function openPlukakangDB() {
+    if (!('indexedDB' in window)) return Promise.reject(new Error('IndexedDB tidak tersedia'));
+    if (plukakangDbPromise) return plukakangDbPromise;
+    plukakangDbPromise = new Promise(function(resolve, reject) {
+      var req = indexedDB.open(PLUKAKANG_DB_NAME, 1);
+      req.onupgradeneeded = function() {
+        var db = req.result;
+        if (!db.objectStoreNames.contains(PLUKAKANG_DB_STORE)) db.createObjectStore(PLUKAKANG_DB_STORE);
+      };
+      req.onsuccess = function() { resolve(req.result); };
+      req.onerror = function() { reject(req.error || new Error('Gagal membuka database lokal')); };
+    });
+    return plukakangDbPromise;
+  }
 
-             /* Data PLU kalkulator — semua PLU per brand (termasuk sarana). */
-             calcPluData.pointcoffee = items.filter(function(item) {
-               return katNorm(item.brand) === 'pointcoffee';
-             });
-             calcPluData.yummycoffee = items.filter(function(item) {
-               return katNorm(item.brand) === 'yummycoffee';
-             });
+  function saveOfflineData(data) {
+    return openPlukakangDB().then(function(db) {
+      return new Promise(function(resolve, reject) {
+        var tx = db.transaction(PLUKAKANG_DB_STORE, 'readwrite');
+        tx.objectStore(PLUKAKANG_DB_STORE).put({ data:data, savedAt:Date.now() }, 'catalog');
+        tx.oncomplete = function() { resolve(true); };
+        tx.onerror = function() { reject(tx.error || new Error('Gagal menyimpan katalog lokal')); };
+        tx.onabort = function() { reject(tx.error || new Error('Penyimpanan katalog dibatalkan')); };
+      });
+    });
+  }
 
-             renderDataGrid();
-             renderKatalog();
-             document.title = 'plukakang - hapalkeun euy!';
-             renderSidebarPlu('');
-             renderSidebarAlphaNav();
-             updatePluOpenCount();
-             return true;
-        })
-        .catch(function(err) {
-             console.error('Gagal load data.json:', err);
-             var sidebar = $('sidebarPluList');
-             if (sidebar) {
-               sidebar.innerHTML = '<div class="plu-empty">Gagal load data. Pastikan file data.json ada.</div>';
-             }
-             return false;
+  function readOfflineData() {
+    return openPlukakangDB().then(function(db) {
+      return new Promise(function(resolve, reject) {
+        var tx = db.transaction(PLUKAKANG_DB_STORE, 'readonly');
+        var req = tx.objectStore(PLUKAKANG_DB_STORE).get('catalog');
+        req.onsuccess = function() { resolve(req.result || null); };
+        req.onerror = function() { reject(req.error || new Error('Gagal membaca katalog lokal')); };
+      });
+    });
+  }
+
+  function setConnectionStatus(state, detail) {
+    var el = document.getElementById('connectionStatus');
+    if (!el) return;
+    el.className = 'connection-pill ' + (state === 'online' ? 'is-online' : state === 'offline' ? 'is-offline' : state === 'syncing' ? 'is-syncing' : 'is-checking');
+    var label = state === 'online' ? 'Online' : state === 'offline' ? 'Offline' : state === 'syncing' ? 'Sinkronisasi' : 'Memeriksa';
+    el.innerHTML = '<i class="fas fa-circle"></i><span>' + label + '</span>';
+    if (detail) el.title = detail;
+  }
+
+  function processLoadedData(data, source) {
+    var items = data, meta = null;
+    if (data && !Array.isArray(data) && typeof data === 'object') {
+      if (data.v === 4 && Array.isArray(data.items)) {
+        items = data.items;
+      } else if (Array.isArray(data.items)) {
+        items = data.items;
+      } else if (data.v === 3 && Array.isArray(data.products)) {
+        items = [];
+        data.products.forEach(function(product) {
+          if (!product || !Array.isArray(product.brands)) return;
+          product.brands.forEach(function(rel) {
+            if (!rel) return;
+            items.push({ product_id:product.id || '', nama:product.nama || '', deskripsi:product.deskripsi || '', brand:rel.brand || '', sub:rel.sub || '', kategori:rel.kategori || '', raw:rel.raw || '', konv:rel.konv || '' });
+          });
         });
+      }
+      if (Array.isArray(data.brands) && data.brands.length) meta = data.brands;
+    }
+    if (!Array.isArray(items)) throw new Error('Format data.json tidak valid: harus memiliki items V4.');
+    if (meta) { syncMeta(meta); renderBrandGrid(); }
+    items = items.slice();
+    items.sort(function(a,b) { return String(a.nama || '').toLowerCase().localeCompare(String(b.nama || '').toLowerCase()); });
+    DATABASE = items;
+    calcPluData.pointcoffee = items.filter(function(item) { return katNorm(item.brand) === 'pointcoffee'; });
+    calcPluData.yummycoffee = items.filter(function(item) { return katNorm(item.brand) === 'yummycoffee'; });
+    renderDataGrid();
+    renderKatalog();
+    document.title = 'plukakang - hapalkeun euy!';
+    renderSidebarPlu('');
+    renderSidebarAlphaNav();
+    updatePluOpenCount();
+    var savedAt = data && data.__plukakangSavedAt ? data.__plukakangSavedAt : Date.now();
+    window.plukakangCatalogSavedAt = savedAt;
+    if (source === 'offline') {
+      setConnectionStatus('offline', 'Menggunakan katalog lokal terakhir');
+      var note = new Date(savedAt).toLocaleString('id-ID');
+      var status = document.getElementById('connectionStatus');
+      if (status) status.title = 'Offline — data terakhir diperbarui ' + note;
+    } else {
+      setConnectionStatus(navigator.onLine ? 'online' : 'offline');
+    }
+    return true;
+  }
+
+  function loadData() {
+    if (!navigator.onLine) setConnectionStatus('offline');
+    else setConnectionStatus('syncing');
+    return fetch('data.json?v=' + Date.now(), { cache:'no-store' })
+      .then(function(res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function(data) {
+        return saveOfflineData(data).catch(function(err) { console.warn('Katalog berhasil dimuat, tetapi cache lokal gagal disimpan:', err); })
+          .then(function() { return processLoadedData(data, 'online'); });
+      })
+      .catch(function(err) {
+        console.warn('Gagal mengambil data.json dari server:', err);
+        return readOfflineData().then(function(record) {
+          if (!record || !record.data) throw err;
+          record.data.__plukakangSavedAt = record.savedAt;
+          return processLoadedData(record.data, 'offline');
+        }).catch(function(localErr) {
+          console.error('Katalog lokal tidak tersedia:', localErr);
+          var sidebar = $('sidebarPluList');
+          if (sidebar) sidebar.innerHTML = '<div class="plu-empty">Katalog belum tersedia offline. Sambungkan internet sekali untuk menyimpan data katalog.</div>';
+          setConnectionStatus('offline', 'Belum ada katalog lokal');
+          return false;
+        });
+      });
   }
 
   function checkPlukakangDataVersion() {
+      if (!navigator.onLine) { setConnectionStatus('offline'); return Promise.resolve(false); }
       if (plukakangVersionChecking) return Promise.resolve(false);
       plukakangVersionChecking = true;
 
@@ -3600,7 +3682,7 @@ function renderSidebarPlu(filter) {
                  plukakangDataVersion = newVersion;
                  savePlukakangVersion(newVersion);
                  if (typeof showToast === 'function') {
-                   showToast('🎉 Katalog Plukakang diperbarui ke versi terbaru');
+                   showToast('Katalog plukakang berhasil diperbarui'); setConnectionStatus('online');
                  }
                  return true;
                }
@@ -3637,25 +3719,6 @@ function renderSidebarPlu(filter) {
       }
   }
 
-  function startPlukakangAutoUpdate() {
-      if (plukakangUpdateTimer) clearInterval(plukakangUpdateTimer);
-
-      /* Cek langsung setiap kali aplikasi dibuka, tanpa menunggu 60 detik. */
-      checkPlukakangDataVersion();
-
-      /* Tetap cek berkala selama aplikasi aktif. */
-      plukakangUpdateTimer = setInterval(function() {
-        if (!document.hidden) checkPlukakangDataVersion();
-      }, 60000);
-
-      /* Cek lagi saat pengguna kembali ke tab/aplikasi. */
-      if (!plukakangVisibilityHandlerReady) {
-        document.addEventListener('visibilitychange', function() {
-          if (!document.hidden) checkPlukakangDataVersion();
-        });
-        plukakangVisibilityHandlerReady = true;
-      }
-  }
 
 
   /* ================================================================
@@ -5877,6 +5940,71 @@ function initKcAlpha() {
 
 
 
+
+  /* ================================================================
+      PLUKAKANG 3.1 — NETWORK + SERVICE WORKER UPDATE UX
+      ================================================================ */
+  function registerPlukakangServiceWorker() {
+    if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+    navigator.serviceWorker.register('/service-worker.js', { scope:'/' }).then(function(reg) {
+      function showWaitingUpdate() {
+        if (!reg.waiting) return;
+        var banner = document.getElementById('appUpdateBanner');
+        if (banner) banner.hidden = false;
+      }
+      showWaitingUpdate();
+      reg.addEventListener('updatefound', function() {
+        var worker = reg.installing;
+        if (!worker) return;
+        worker.addEventListener('statechange', function() {
+          if (worker.state === 'installed' && navigator.serviceWorker.controller) showWaitingUpdate();
+        });
+      });
+      document.addEventListener('visibilitychange', function() {
+        if (!document.hidden) reg.update().catch(function() {});
+      });
+      window.addEventListener('online', function() { reg.update().catch(function() {}); });
+    }).catch(function(err) { console.warn('Service Worker gagal didaftarkan:', err); });
+
+    var updateBtn = document.getElementById('appUpdateButton');
+    var laterBtn = document.getElementById('appUpdateLater');
+    if (updateBtn) updateBtn.addEventListener('click', function() {
+      if (!navigator.serviceWorker.controller) { location.reload(); return; }
+      navigator.serviceWorker.getRegistration('/').then(function(reg) {
+        if (reg && reg.waiting) reg.waiting.postMessage({ type:'SKIP_WAITING' });
+      });
+    });
+    if (laterBtn) laterBtn.addEventListener('click', function() {
+      var banner = document.getElementById('appUpdateBanner');
+      if (banner) banner.hidden = true;
+    });
+    var refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function() {
+      if (refreshing) return;
+      refreshing = true;
+      location.reload();
+    });
+  }
+
+  window.addEventListener('online', function() {
+    setConnectionStatus('syncing');
+    loadData().then(function(ok) { if (ok) checkPlukakangDataVersion(); });
+  });
+  window.addEventListener('offline', function() { setConnectionStatus('offline'); });
+  if (window.matchMedia) {
+    var themeQuery = window.matchMedia('(prefers-color-scheme: light)');
+    var themeHandler = function(ev) {
+      var saved = ''; try { saved = localStorage.getItem('plukakang_theme') || ''; } catch (e) {}
+      if (!saved) {
+        if (ev.matches) document.documentElement.setAttribute('data-theme','light');
+        else document.documentElement.removeAttribute('data-theme');
+        applyThemeMeta();
+      }
+    };
+    if (themeQuery.addEventListener) themeQuery.addEventListener('change', themeHandler);
+    else if (themeQuery.addListener) themeQuery.addListener(themeHandler);
+  }
+
   /* ================================================================
       INIT
       ================================================================ */
@@ -5889,6 +6017,8 @@ function initKcAlpha() {
   SO.init();
   LBR.init();
   applyThemeMeta();
+  registerPlukakangServiceWorker();
+  setConnectionStatus(navigator.onLine ? 'syncing' : 'offline');
   loadData().then(function(success) {
     /* Jalankan pemeriksaan berkala meskipun data awal gagal dimuat. */
     startPlukakangAutoUpdate();
