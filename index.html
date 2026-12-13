@@ -244,7 +244,8 @@ body::before {
 .search-field > i { position: absolute; left: 14px; color: var(--text-light); font-size: 0.85rem; pointer-events: none; }
 .search-input {
     width: 100%; padding: 10px 40px 10px 38px;
-    background: var(--w08);
+    /* Solid gelap (foto IMG_2504): opasitas 8% membuat pill tembus oleh konten. */
+    background: #292A35;
     border: 1px solid var(--w12);
     box-shadow: inset 0 1px 0 var(--w10), 0 1px 8px var(--k20);
     border-radius: 999px;
@@ -255,7 +256,7 @@ body::before {
 }
 .search-input::placeholder { color: var(--text-light); font-weight: 500; }
 .search-input:focus {
-    background: var(--w12);
+    background: #323342;
     box-shadow: 0 0 0 3.5px rgba(10, 132, 255, 0.35);
 }
 .search-clear-btn {
@@ -1859,6 +1860,16 @@ html[data-theme="light"] .search-field {
      — pill digambar .search-input (radius 999px), kontainer tidak menggambar apa pun. */
   background: transparent; border: 0; border-radius: 999px; box-shadow: none;
 }
+/* Pill pencarian SOLID (foto IMG_2503): putih pekat + shadow halus supaya search
+   bar tegas dan konten yang scroll di baliknya tidak tembus terlihat. */
+html[data-theme="light"] .search-input {
+  background: #FFFFFF; border-color: #E4E8EE;
+  box-shadow: 0 2px 12px rgba(25, 35, 50, 0.08);
+}
+html[data-theme="light"] .search-input:focus {
+  background: #FFFFFF;
+  box-shadow: 0 0 0 3.5px rgba(10, 132, 255, 0.30);
+}
 html[data-theme="light"] .bottom-dock {
   /* Kontainer dock TANPA latar: plate persegi di tema terang berasal dari
      latar kontainer yang tidak punya border-radius. Glass cukup di .dock-main. */
@@ -2290,7 +2301,9 @@ html:not([data-theme="light"]) .tools-badge i { color:rgba(255,255,255,.82) !imp
   border: 0 !important;
   outline: 0 !important;
   box-shadow: none !important;
-  background: transparent !important;
+  /* SOLID (foto IMG_2503/2504): header sticky memakai warna latar aplikasi
+     supaya baris tabel yang scroll di baliknya TIDAK tembus terlihat. */
+  background: var(--bg-app) !important;
 }
 #globalSearchBar::before,
 #globalSearchBar::after,
