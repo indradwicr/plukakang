@@ -2202,6 +2202,21 @@ html:not([data-theme="light"]) .tools-badge i { color:rgba(255,255,255,.82) !imp
 .app-update-later { border:0; background:transparent; color:var(--text-muted); font-size:10px; padding:6px 2px; }
 @media (max-width:360px) { .connection-pill { padding:0 7px; } .connection-pill span { display:none; } }
 
+
+/* ===== 3.1.4 refinement: compact dock, catalog-only brand shortcut, frameless search ===== */
+.bottom-dock { width:calc(100% - 76px)!important; max-width:360px!important; height:54px!important; gap:8px!important; bottom:calc(10px + env(safe-area-inset-bottom,0px))!important; }
+.dock-main { height:54px!important; padding:0 7px!important; }
+.dock-tab { height:42px!important; padding:0 5px!important; }
+.dock-tab-icon { font-size:1.25rem!important; }
+.dock-lens { top:6px!important; height:42px!important; }
+.dock-brand-action { flex:0 0 54px!important; width:54px!important; height:54px!important; font-size:1.25rem!important; }
+.dock-brand-action[hidden] { display:none!important; }
+/* Remove the rectangular shell/frame around search; retain the rounded input itself. */
+#globalSearchBar,.sticky-search-bar { border:0!important; outline:0!important; box-shadow:none!important; }
+#globalSearchBar::before,#globalSearchBar::after,.sticky-search-bar::before,.sticky-search-bar::after { border:0!important; box-shadow:none!important; }
+.sticky-search-bar { background:var(--frost)!important; }
+@media(min-width:600px) { .bottom-dock { max-width:390px!important; } }
+
 </style>
 <script>try{var _pt=localStorage.getItem('plukakang_theme');if(_pt==='light'||(!_pt&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)){document.documentElement.setAttribute('data-theme','light');}}catch(e){}</script>
 <style>
@@ -3028,6 +3043,8 @@ function renderBrandGrid() {
     ================================================================ */
 function switchTab(tab) {
     var prevView = currentView;
+    var brandShortcut = $('dock-home');
+    if (brandShortcut) brandShortcut.hidden = !(tab === 'katalog');
     vibrate();
     $('homeView').style.display = 'none';
     $('detailView').style.display = 'none';
@@ -3847,6 +3864,8 @@ function setDetailView(mode) {
 
 
 function openBrandCategory(key) {
+    var brandShortcut = $('dock-home');
+    if (brandShortcut) brandShortcut.hidden = false;
     currentView = 'detail';
     currentBrand = key;
     currentSub = 'all';
@@ -3878,6 +3897,7 @@ function openBrandCategory(key) {
     var tabs = document.querySelectorAll('.dock-tab');
     for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove('active');
     $('dock-home').classList.add('active');
+    if ($('dock-home')) $('dock-home').hidden = false;
     positionLens();
     toggleAlphabetNav();
     animateView($('detailView'));
