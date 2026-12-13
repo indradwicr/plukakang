@@ -918,6 +918,24 @@ body::before {
 .brand-fab:active { transform: translateY(-50%) scale(.92); }
 .brand-fab.active { color: var(--acc); }
 .brand-fab[hidden] { display: none !important; }
+/* ===== TOMBOL KEMBALI KE ATAS (referensi foto IMG_2507 user) =====
+   Lingkaran gradient accent, muncul setelah halaman discroll turun. */
+.scrolltop-fab {
+    position: fixed; right: 14px;
+    bottom: calc(var(--dock-h) + 26px + env(safe-area-inset-bottom, 0px));
+    width: 48px; height: 48px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #0a84ff, #00b8d4);
+    color: #fff; font-size: 1.05rem;
+    -webkit-tap-highlight-color: transparent; outline: none;
+    -webkit-user-select: none; user-select: none;
+    box-shadow: 0 8px 22px rgba(10, 132, 255, 0.38);
+    cursor: pointer; z-index: 92;
+    opacity: 0; transform: translateY(16px) scale(0.9); pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s var(--spring);
+}
+.scrolltop-fab.show { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+.scrolltop-fab.show:active { transform: scale(0.9); }
 /* ===== TOAST (kapsul glass gelap) ===== */
 .toast-notification {
     position: fixed; bottom: calc(var(--dock-h) + 32px + env(safe-area-inset-bottom, 0px)); left: 50%;
@@ -1799,6 +1817,30 @@ html[data-theme="light"] #soView .chip:active { color: var(--text-main); }
 .lb-hinfo small { font-size: 11px; color: var(--text-light); font-weight: 600; }
 .lb-datarow { display: flex; gap: 8px; }
 .lb-datarow .lb-mini { flex: 1; justify-content: center; padding: 11px; }
+/* Rekap bulan ini (konsep baru form lembur) */
+.lb-rekap { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.lb-rekap-item { background: var(--w07); border: 1px solid var(--w12); border-radius: 12px; padding: 9px 8px; display: flex; flex-direction: column; gap: 3px; }
+.lb-rekap-item b { font-family: var(--font-num); font-size: 13.5px; color: var(--acc); line-height: 1.25; }
+.lb-rekap-item small { font-size: 9.5px; color: var(--text-light); font-weight: 600; line-height: 1.3; }
+.lb-rekap-btn { width: 100%; justify-content: center; }
+/* Tanda bagian lengkap (check hijau, tanpa angka) */
+.lb-step { display: none; align-items: center; justify-content: center; width: 19px; height: 19px; border-radius: 50%; background: var(--green); border: 1px solid var(--green); color: #fff; font-size: 10px; margin-right: 7px; flex: none; vertical-align: middle; }
+.lb-lab.done .lb-step, .lb-disclosure.done .lb-step { display: inline-flex; }
+/* Pemilih waktu chip + tombol kosongkan (UI/UX Bikin Lemburan v2) */
+.lb-tlab2 { display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin: 10px 2px 7px; }
+.tchip-row { display: flex; gap: 6px; overflow-x: auto; padding: 2px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.tchip-row::-webkit-scrollbar { display: none; }
+.tchip { font-family: var(--font-num); font-size: 12.5px; font-weight: 700; padding: 8px 12px; border-radius: 999px; background: var(--w07); border: 1px solid var(--w12); color: var(--text-muted); cursor: pointer; user-select: none; -webkit-user-select: none; flex: none; line-height: 1.3; -webkit-tap-highlight-color: transparent; }
+.tchip.on { background: var(--acc-soft); border-color: rgba(10, 132, 255, 0.45); color: var(--acc); }
+.lb-resetrow { display: flex; justify-content: flex-end; margin: -4px 3px 12px; }
+.lb-reset { background: none; border: none; color: var(--text-muted); font-family: inherit; font-size: 12px; font-weight: 700; padding: 6px 2px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; -webkit-tap-highlight-color: transparent; }
+.lb-reset.armed { color: #ff453a; }
+.lb-tcust { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.lb-tcust > span { font-size: 11px; font-weight: 700; color: var(--text-muted); flex: none; }
+.lb-tcust .lb-in { flex: 1; min-width: 0; padding: 10px 12px; font-size: 14px; text-align: center; }
+.lb-time-field { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.lb-time-input { width: 100%; min-width: 0; padding: 11px 13px; font-size: 15px; text-align: left; }
+
 @media (max-width: 359px) {
     .lb-tgrid { grid-template-columns: 74px 1fr; }
     .lb-addrow { grid-template-columns: 82px 1fr auto; }
@@ -2386,7 +2428,7 @@ nav.bottom-dock .dock-main {
        <div class="bar-title" id="barTitle">plukakang</div>
        <div class="search-field">
          <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
-         <input type="text" id="searchInput" class="search-input" placeholder="Cari nama barang atau PLU di semua brand..." autocomplete="off" spellcheck="false">
+         <input type="text" id="searchInput" class="search-input" placeholder="Cari nama barang atau PLU..." autocomplete="off" spellcheck="false">
          <button id="searchClearBtn" class="search-clear-btn"
 onclick="clearSearchInput()">✕</button>
        </div>
@@ -2506,7 +2548,7 @@ Kembali</button>
         </button>
         <button class="tools-row" type="button" onclick="openTool('lembur')">
           <span class="tools-badge badge-amber"><i class="fas fa-clock"></i></span>
-          <span class="tools-row-copy"><b>Form Lembur</b><small>Pengajuan dan laporan lembur</small></span>
+          <span class="tools-row-copy"><b>Bikin Lemburan</b><small>lembur = lambat</small></span>
           <i class="fas fa-chevron-right tools-chevron"></i>
         </button>
         <button class="tools-row" type="button" onclick="openAdminGate()">
@@ -2817,7 +2859,7 @@ Kembali</button>
     <section id="lemburView" style="display:none;">
       <div class="tool-page-head">
         <button class="tool-back" type="button" onclick="toolBack()"><i class="fas fa-arrow-left"></i><span>Kembali</span></button>
-        <div class="tool-page-title">Form Lembur</div>
+        <div class="tool-page-title">Bikin Lemburan</div>
       </div>
       <div class="lb-page-box" id="lbPageBox"></div>
     </section>
@@ -2829,6 +2871,11 @@ Kembali</button>
          <div class="lb-box" id="lbBox"></div>
       </div>
     </div>
+
+<!-- TOMBOL KEMBALI KE ATAS — muncul saat halaman discroll turun (IMG_2507) -->
+<div class="scrolltop-fab" id="scrollTopFab" role="button" tabindex="0" aria-label="Kembali ke atas" onclick="scrollToTop()">
+  <i class="fas fa-arrow-up" aria-hidden="true"></i>
+</div>
 
   <!-- ALPHABET INDEX NAV & BUBBLE (Detail/Katalog) -->
   <div id="alphabetNav" class="alphabet-nav"></div>
@@ -5669,7 +5716,7 @@ function initKcAlpha() {
       - Data localStorage: lemburV1 { roster, draft, hist }
       - Roster bawaan 33 personel embed (DEF_ROSTER): tampil langsung, tanpa impor dulu
       - Roster personel sort NIK terlama -> terbaru (angka naik)
-      - Salinan siap kirim (WA) + pratinjau langsung + riwayat 8
+      - Salinan siap kirim (WA) + pratinjau langsung + riwayat 30
       ================================================================ */
   (function() {
     'use strict';
@@ -5775,7 +5822,7 @@ function initKcAlpha() {
       var t = (d.tgl && typeof d.tgl === 'object') ? d.tgl : {};
       out.draft.tgl = { num: t.num === 0 ? 0 : 1, dur: t.dur === 0 ? 0 : 1, tot: t.tot === 0 ? 0 : 1 };
       if (Array.isArray(s.hist)) {
-        for (i = 0; i < s.hist.length && out.hist.length < 8; i++) {
+        for (i = 0; i < s.hist.length && out.hist.length < 30; i++) {
           var h = s.hist[i] || {}, hs = (h.s && typeof h.s === 'object') ? h.s : null;
           if (!hs || !Array.isArray(hs.personel) || !hs.personel.length) { continue; }
           var hh = { t: Number(h.t) || 0, s: {
@@ -5802,10 +5849,24 @@ function initKcAlpha() {
 
     function isOpen() { var b = el('lbSheetBackdrop'); return !!(b && b.classList.contains('open')); }
     function renderPrev() { var e = el('lbPrev'); if (e) { e.textContent = buildText(); } }
-    function renderSheet() { var target = el('lbPageBox') || el('lbBox'); if (target) target.innerHTML = viewHTML(); renderPrev(); }
+    function renderSheet() {
+      var openSect = {}, det = document.querySelectorAll('.lb-disclosure[data-sect]'), i;
+      for (i = 0; i < det.length; i++) { openSect[det[i].dataset.sect] = det[i].open; }
+      var target = el('lbPageBox') || el('lbBox');
+      if (target) { target.innerHTML = viewHTML(); }
+      det = document.querySelectorAll('.lb-disclosure[data-sect]');
+      for (i = 0; i < det.length; i++) { if (openSect[det[i].dataset.sect]) { det[i].open = true; } }
+      renderPrev(); updateProg();
+    }
     function renderPage() { renderSheet(); }
 
-    function renderSheetKeep() { var b = el('lbBox'), y = b ? b.scrollTop : 0; renderSheet(); b = el('lbBox'); if (b) { b.scrollTop = y; } }
+    function renderSheetKeep() {
+      var b = el('lbBox'), y = b ? b.scrollTop : 0, wy = window.pageYOffset || 0, inSheet = isOpen();
+      renderSheet();
+      b = el('lbBox');
+      if (b) { b.scrollTop = y; }
+      if (!inSheet) { try { window.scrollTo(0, wy); } catch (e) {} }
+    }
     function openLb() { if (typeof switchTab === 'function') switchTab('lembur'); else { renderSheet(); el('lbSheetBackdrop').classList.add('open'); } }
     function closeSheet() { if (typeof switchTab === 'function' && currentView === 'lembur') switchTab('tools'); else el('lbSheetBackdrop').classList.remove('open'); }
 
@@ -5898,26 +5959,64 @@ function initKcAlpha() {
       var f = draftForBuild(), sig = sigOf(f);
       if (D.hist.length && sigOf(D.hist[0].s) === sig) { D.hist[0].t = Date.now(); D.hist[0].s = JSON.parse(JSON.stringify({ tanggal: f.tanggal, mulai: f.mulai, selesai: f.selesai, reg: f.reg, eks: f.eks, kendala: f.kendala, personel: f.personel, tgl: f.tgl })); }
       else { D.hist.unshift({ t: Date.now(), sig: sig, s: JSON.parse(JSON.stringify({ tanggal: f.tanggal, mulai: f.mulai, selesai: f.selesai, reg: f.reg, eks: f.eks, kendala: f.kendala, personel: f.personel, tgl: f.tgl })) }); }
-      if (D.hist.length > 8) { D.hist = D.hist.slice(0, 8); }
+      if (D.hist.length > 30) { D.hist = D.hist.slice(0, 30); }
       save();
     }
 
     /* ---- aksi form ---- */
     function setDate(v) { if (!okTgl(v)) { return; } D.draft.tanggal = v; save(); renderSheetKeep(); }
-    function setTime(which, v) { if (v && !okHm(v)) { return; } if (which) { D.draft.selesai = v; } else { D.draft.mulai = v; } save(); renderSheetKeep(); }
+    function setTime(which, v) {
+      if (v && !okHm(v)) { return; }
+      if (which) { D.draft.selesai = v; } else { D.draft.mulai = v; }
+      save();
+      var c0 = el('lbTC0'), c1 = el('lbTC1');
+      if (c0) { c0.value = D.draft.mulai ? hmTxt(D.draft.mulai) : ''; }
+      if (c1) { c1.value = D.draft.selesai ? hmTxt(D.draft.selesai) : ''; }
+      var db = el('lbDurBox');
+      if (db) { db.innerHTML = durHTML(); }
+      renderPrev(); updateProg();
+    }
+    function tCustom(which, raw) {
+      var dg = String(raw || '').replace(/\D/g, ''), hh, mm, v, ok = false, box;
+      if (!dg.length) { setTime(which, ''); box = el(which ? 'lbTC1' : 'lbTC0'); if (box) { box.value = ''; } return; }
+      if (dg.length <= 2) { hh = parseInt(dg, 10); mm = 0; }
+      else if (dg.length === 3) { hh = parseInt(dg.slice(0, 1), 10); mm = parseInt(dg.slice(1), 10); }
+      else { hh = parseInt(dg.slice(0, 2), 10); mm = parseInt(dg.slice(2, 4), 10); }
+      ok = (hh >= 0 && hh <= 24 && mm >= 0 && mm <= 59 && !(hh === 24 && mm > 0) && !(which === 0 && hh === 24));
+      if (ok) { v = (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm; setTime(which, v); }
+      else {
+        toast('Tulis jam seperti 20.45');
+        box = el(which ? 'lbTC1' : 'lbTC0');
+        if (box) { box.value = (which ? D.draft.selesai : D.draft.mulai) ? hmTxt(which ? D.draft.selesai : D.draft.mulai) : ''; }
+      }
+    }
+    function kRowsHTML() {
+      var d = D.draft, h = '', i;
+      if (d.kendala.length) {
+        for (i = 0; i < d.kendala.length; i++) { h += '<div class="lb-krow"><input class="lb-in" data-lb="kd" data-i="' + i + '" value="' + esc(d.kendala[i]) + '" placeholder="Kendala ' + (i + 1) + '" autocomplete="off"><button class="lb-x" type="button" onclick="LBR.kDel(' + i + ')">✕</button></div>'; }
+      } else { h += '<div class="lb-hint">Belum ada kendala - ketuk chip di atas untuk menambah.</div>'; }
+      return h;
+    }
+    function renderKRows() { var box = el('lbKRows'); if (box) { box.innerHTML = kRowsHTML(); } }
+    function syncKChips() {
+      var i, b;
+      for (i = 0; i < DEFK.length; i++) { b = el('lbkc_' + i); if (b) { b.classList.toggle('on', D.draft.kendala.indexOf(DEFK[i]) > -1); } }
+      var c = el('lbKCnt');
+      if (c) { c.textContent = D.draft.kendala.length + ' dipilih'; }
+    }
     function kChip(i) {
       var tx = DEFK[i], ix = D.draft.kendala.indexOf(tx);
       if (ix > -1) { D.draft.kendala.splice(ix, 1); }
       else { if (D.draft.kendala.length >= 20) { toast('Maksimal 20 kendala'); return; } D.draft.kendala.push(tx); }
-      save(); renderSheetKeep();
+      save(); syncKChips(); renderKRows(); renderPrev(); updateProg();
     }
     function kCustom() {
       if (D.draft.kendala.length >= 20) { toast('Maksimal 20 kendala'); return; }
-      D.draft.kendala.push(''); save(); renderSheetKeep();
-      var ins = document.querySelectorAll('#lbBox .lb-krow input');
+      D.draft.kendala.push(''); save(); syncKChips(); renderKRows(); renderPrev(); updateProg();
+      var ins = document.querySelectorAll('#lbKRows .lb-krow input');
       if (ins.length) { try { ins[ins.length - 1].focus(); } catch (e) {} }
     }
-    function kDel(i) { D.draft.kendala.splice(i, 1); save(); renderSheetKeep(); }
+    function kDel(i) { D.draft.kendala.splice(i, 1); save(); syncKChips(); renderKRows(); renderPrev(); updateProg(); }
     function tgl(k) { D.draft.tgl[k] = D.draft.tgl[k] ? 0 : 1; save(); var b = el('lbsw_' + k); if (b) { b.classList.toggle('on', !!D.draft.tgl[k]); } renderPrev(); }
 
     /* ---- personel ---- */
@@ -5940,7 +6039,7 @@ function initKcAlpha() {
       return out;
     }
     function renderPList() { var pl = el('lbPList'); if (pl) { pl.innerHTML = pListHTML(); } }
-    function updCnt() { var e = el('lbCnt'); if (e) { e.textContent = selected().length + '/' + D.roster.length + ' dipilih'; } }
+    function updCnt() { var e = el('lbCnt'); if (e) { e.textContent = selected().length + '/' + D.roster.length + ' dipilih'; } updateProg(); }
     function pToggle(nik) {
       var ix = D.draft.personel.indexOf(nik);
       if (ix > -1) { D.draft.personel.splice(ix, 1); } else { D.draft.personel.push(nik); }
@@ -6042,6 +6141,91 @@ function initKcAlpha() {
     function histCopy(i) { var h = D.hist[i]; if (h) { copyLb(buildFrom(h.s), 'Form lembur (riwayat) tersalin'); } }
     function histDel(i) { D.hist.splice(i, 1); save(); renderSheetKeep(); }
 
+    /* ---- rekap bulan ini (konsep baru: statistik + salinan siap kirim) ---- */
+    function durOfS(s) { var a = mins(s.mulai), b = mins(s.selesai); if (a < 0 || b < 0 || a === b) { return 0; } return (b - a + 1440) % 1440; }
+    function rekapData() {
+      var t = new Date(), cm = t.getFullYear() + '-' + pad2(t.getMonth() + 1), rows = [], totM = 0, totP = 0, i;
+      for (i = 0; i < D.hist.length; i++) {
+        var s = D.hist[i].s;
+        if (!okTgl(s.tanggal) || s.tanggal.slice(0, 7) !== cm) { continue; }
+        var dm = durOfS(s);
+        if (!dm) { continue; }
+        rows.push({ s: s, dm: dm, orgJam: s.personel.length * dm });
+        totM += s.personel.length * dm;
+        totP += s.personel.length;
+      }
+      rows.sort(function(x, y) { return x.s.tanggal < y.s.tanggal ? -1 : (x.s.tanggal > y.s.tanggal ? 1 : 0); });
+      return { bln: BLN[t.getMonth()] + ' ' + t.getFullYear(), rows: rows, totM: totM, totP: totP };
+    }
+    function rekapHTML() {
+      var r = rekapData();
+      if (!r.rows.length) { return ''; }
+      var h = '<div class="lb-card"><div class="lb-lab">Rekap Bulan Ini <span class="lb-cnt">' + esc(r.bln) + '</span></div>';
+      h += '<div class="lb-rekap"><div class="lb-rekap-item"><b>' + esc(durTxt(r.totM)) + '</b><small>total orang-jam</small></div><div class="lb-rekap-item"><b>' + r.rows.length + '</b><small>pengajuan</small></div><div class="lb-rekap-item"><b>' + r.totP + '</b><small>penugasan orang</small></div></div>';
+      h += '<button class="lb-mini acc lb-rekap-btn" type="button" onclick="LBR.rekapCopy()"><i class="fas fa-clipboard-list"></i>Salin Rekap Bulan Ini</button></div>';
+      return h;
+    }
+    function rekapText() {
+      var r = rekapData(), Ln = [], i;
+      if (!r.rows.length) { return ''; }
+      Ln.push('REKAP PENGAJUAN LEMBUR SO — ' + up(r.bln));
+      Ln.push('Total pengajuan: ' + r.rows.length + ' | Total orang-jam: ' + durTxt(r.totM));
+      Ln.push('');
+      for (i = 0; i < r.rows.length; i++) {
+        var x = r.rows[i];
+        Ln.push((i + 1) + '. ' + tglLong(x.s.tanggal) + ' - ' + hmTxt(x.s.mulai) + '-' + hmTxt(x.s.selesai) + ' (' + durTxt(x.dm) + ') - ' + x.s.personel.length + ' personel = ' + durTxt(x.orgJam));
+      }
+      return Ln.join('\n');
+    }
+    function rekapCopy() { var t = rekapText(); if (t) { copyLb(t, 'Rekap lembur bulan ini tersalin'); } else { toast('Belum ada pengajuan bulan ini'); } }
+
+    /* ---- tanda hijau saat bagian lengkap ---- */
+    function sectDone() {
+      var d = D.draft, kd = 0, i;
+      for (i = 0; i < d.kendala.length; i++) { if (dot(d.kendala[i])) { kd++; } }
+      return {
+        waktu: okTgl(d.tanggal) && mins(d.mulai) >= 0 && mins(d.selesai) >= 0 && durMin() > 0,
+        unit: !!(d.reg.k && d.reg.n) || !!(d.eks.k && d.eks.n),
+        kendala: kd > 0,
+        personel: selected().length > 0
+      };
+    }
+    function updateProg() {
+      var s = sectDone(), labs, i;
+      labs = document.querySelectorAll('.lb-lab[data-sect], .lb-disclosure[data-sect]');
+      for (i = 0; i < labs.length; i++) { labs[i].classList.toggle('done', !!s[labs[i].dataset.sect]); }
+    }
+
+    /* ---- input waktu manual format 24 jam ---- */
+    function durHTML() {
+      var dm = durMin();
+      if (dm > 0) {
+        var ovn = (mins(D.draft.mulai) >= 0 && mins(D.draft.selesai) >= 0 && mins(D.draft.selesai) < mins(D.draft.mulai)) ? ' <span class="lb-ovn">· melewati tengah malam</span>' : '';
+        return '<div class="lb-dur">Durasi: <b>' + durTxt(dm) + '</b>' + ovn + '</div>';
+      }
+      return '<div class="lb-dur off">Durasi otomatis saat jam mulai &amp; selesai terisi</div>';
+    }
+
+    /* ---- kosongkan form (konfirmasi ketuk 2x) ---- */
+    var resetArmT = null;
+    function resetTap() {
+      if (resetArmT) {
+        clearTimeout(resetArmT); resetArmT = null;
+        D.draft = defDraft(); q = ''; save(); renderSheet();
+        toast('Form dikosongkan');
+        return;
+      }
+      var b = el('lbResetBtn'), t2 = el('lbResetTxt');
+      if (b) { b.classList.add('armed'); }
+      if (t2) { t2.textContent = 'Yakin? Ketuk lagi'; }
+      resetArmT = setTimeout(function() {
+        resetArmT = null;
+        var b2 = el('lbResetBtn'), t3 = el('lbResetTxt');
+        if (b2) { b2.classList.remove('armed'); }
+        if (t3) { t3.textContent = 'Kosongkan form'; }
+      }, 3500);
+    }
+
     /* ---- ekspor / impor data ---- */
     function expData() { flush(); copyLb(JSON.stringify({ app: 'lembur', v: 1, roster: D.roster, draft: D.draft, hist: D.hist }), 'Data lembur tersalin - simpan teksnya'); }
     function impView() { dataImp = !dataImp; renderSheetKeep(); }
@@ -6060,7 +6244,7 @@ function initKcAlpha() {
     /* ---- input delegasi ---- */
     function lbInput(ev) {
       var t = ev.target;
-      if (!t || !t.dataset || !t.dataset.lb || !isOpen()) { return; }
+      if (!t || !t.dataset || !t.dataset.lb) { return; }
       var k = t.dataset.lb;
       if (k === 'regk' || k === 'eksk') { t.value = up(t.value).replace(/[^0-9A-Z]/g, '').slice(0, 8); if (k === 'regk') { D.draft.reg.k = t.value; } else { D.draft.eks.k = t.value; } renderPrev(); save(); }
       else if (k === 'regn' || k === 'eksn') { t.value = up(t.value).slice(0, 60); if (k === 'regn') { D.draft.reg.n = t.value; } else { D.draft.eks.n = t.value; } renderPrev(); save(); }
@@ -6068,6 +6252,7 @@ function initKcAlpha() {
       else if (k === 'q') { q = t.value; renderPList(); }
       else if (k === 'anik') { t.value = String(t.value || '').replace(/\D/g, '').slice(0, 14); try { t.setSelectionRange(t.value.length, t.value.length); } catch (e) {} }
       else if (k === 'anama' || k === 'ren') { var s1 = (typeof t.selectionStart === 'number') ? t.selectionStart : t.value.length; t.value = up(t.value); try { t.setSelectionRange(s1, s1); } catch (e2) {} }
+      updateProg();
     }
 
     /* ---- tampilan ---- */
@@ -6080,25 +6265,22 @@ function initKcAlpha() {
       return '<div class="lb-tok"><span class="lb-tlab">' + lab + '</span><div class="lb-tgrid"><input class="lb-in caps" data-lb="' + key + 'k" value="' + esc(o.k) + '" placeholder="KODE" maxlength="8" autocomplete="off" spellcheck="false"><input class="lb-in caps" data-lb="' + key + 'n" value="' + esc(o.n) + '" placeholder="NAMA TOKO" autocomplete="off" spellcheck="false"></div></div>';
     }
     function viewHTML() {
-      var d = D.draft, dm = durMin(), h = '', i;
-      h += '<div class="shhead">Form Lembur SO</div>';
-      h += '<div class="lb-card"><div class="lb-lab">Waktu Pelaksanaan</div>';
+      var d = D.draft, h = '', i;
+      h += rekapHTML();
+      h += '<div class="lb-resetrow"><button class="lb-reset" type="button" id="lbResetBtn" onclick="LBR.resetTap()"><i class="fas fa-rotate-left"></i><span id="lbResetTxt">Kosongkan form</span></button></div>';
+      h += '<div class="lb-card"><div class="lb-lab" data-sect="waktu"><span class="lb-step"><i class="fas fa-check"></i></span>Waktu Pelaksanaan</div>';
       h += '<input type="date" class="lb-in lb-date" value="' + d.tanggal + '" onchange="LBR.setDate(this.value)">';
-      h += '<div class="lb-timerow"><input type="time" class="lb-in" value="' + d.mulai + '" onchange="LBR.setTime(0,this.value)"><span class="lb-tsep">s.d.</span><input type="time" class="lb-in" value="' + d.selesai + '" onchange="LBR.setTime(1,this.value)"></div>';
-      if (dm > 0) {
-        var ovn = (mins(d.mulai) >= 0 && mins(d.selesai) >= 0 && mins(d.selesai) < mins(d.mulai)) ? ' <span class="lb-ovn">· melewati tengah malam</span>' : '';
-        h += '<div class="lb-dur">Durasi: <b>' + durTxt(dm) + '</b>' + ovn + '</div>';
-      } else { h += '<div class="lb-dur off">Durasi otomatis saat jam mulai &amp; selesai terisi</div>'; }
+      h += '<div class="lb-time-field"><span class="lb-tlab2">Jam Mulai</span><input type="text" class="lb-in lb-time-input" id="lbTC0" inputmode="numeric" autocomplete="off" placeholder="Ketik jam mulai, cth 20.45" value="' + (d.mulai ? hmTxt(d.mulai) : '') + '" onchange="LBR.tCustom(0,this.value)"></div>';
+      h += '<div class="lb-time-field"><span class="lb-tlab2">Jam Selesai</span><input type="text" class="lb-in lb-time-input" id="lbTC1" inputmode="numeric" autocomplete="off" placeholder="Ketik jam selesai, cth 21.45" value="' + (d.selesai ? hmTxt(d.selesai) : '') + '" onchange="LBR.tCustom(1,this.value)"></div>';
+      h += '<div id="lbDurBox">' + durHTML() + '</div>';
       h += '</div>';
-      h += '<div class="lb-card"><div class="lb-lab">Data Unit Kerja</div>' + lbToko('reg', 'Toko Reguler') + lbToko('eks', 'Toko Ekstra') + '</div>';
-      h += '<div class="lb-card lb-compact-card"><details class="lb-disclosure"><summary><span>Kendala Operasional</span><b>' + d.kendala.length + ' dipilih</b></summary><div class="lb-disclosure-body"><div class="lb-chips">';
-      for (i = 0; i < DEFK.length; i++) { var on = d.kendala.indexOf(DEFK[i]) > -1; h += '<button type="button" class="lchip' + (on ? ' on' : '') + '" onclick="LBR.kChip(' + i + ')">' + esc(DEFK[i]) + '</button>'; }
+      h += '<div class="lb-card"><div class="lb-lab" data-sect="unit"><span class="lb-step"><i class="fas fa-check"></i></span>Data Unit Kerja</div>' + lbToko('reg', 'Toko Reguler') + lbToko('eks', 'Toko Ekstra') + '</div>';
+      h += '<div class="lb-card lb-compact-card"><details class="lb-disclosure" data-sect="kendala"><summary><span><span class="lb-step"><i class="fas fa-check"></i></span>Kendala Operasional</span><b id="lbKCnt">' + d.kendala.length + ' dipilih</b></summary><div class="lb-disclosure-body"><div class="lb-chips">';
+      for (i = 0; i < DEFK.length; i++) { var on = d.kendala.indexOf(DEFK[i]) > -1; h += '<button type="button" class="lchip' + (on ? ' on' : '') + '" id="lbkc_' + i + '" onclick="LBR.kChip(' + i + ')">' + esc(DEFK[i]) + '</button>'; }
       h += '<button type="button" class="lchip add" onclick="LBR.kCustom()">+ Tulis sendiri</button></div>';
-      if (d.kendala.length) {
-        for (i = 0; i < d.kendala.length; i++) { h += '<div class="lb-krow"><input class="lb-in" data-lb="kd" data-i="' + i + '" value="' + esc(d.kendala[i]) + '" placeholder="Kendala ' + (i + 1) + '" autocomplete="off"><button class="lb-x" type="button" onclick="LBR.kDel(' + i + ')">✕</button></div>'; }
-      } else { h += '<div class="lb-hint">Belum ada kendala - ketuk chip di atas untuk menambah.</div>'; }
+      h += '<div id="lbKRows">' + kRowsHTML() + '</div>';
       h += '</div></div></details></div>';
-      h += '<div class="lb-card lb-compact-card"><details class="lb-disclosure"><summary><span>Daftar Personel</span><b id="lbCnt">' + selected().length + '/' + D.roster.length + ' dipilih</b></summary><div class="lb-disclosure-body">';
+      h += '<div class="lb-card lb-compact-card"><details class="lb-disclosure" data-sect="personel"><summary><span><span class="lb-step"><i class="fas fa-check"></i></span>Daftar Personel</span><b id="lbCnt">' + selected().length + '/' + D.roster.length + ' dipilih</b></summary><div class="lb-disclosure-body">';
       if (D.roster.length) {
         h += '<div class="lb-searchrow"><input class="lb-in" data-lb="q" value="' + esc(q) + '" placeholder="Cari NIK / nama..." autocomplete="off"><button class="lb-mini" type="button" onclick="LBR.pAll()">Semua</button><button class="lb-mini" type="button" onclick="LBR.pNone()">Kosongkan</button></div><div id="lbPList">' + pListHTML() + '</div>';
       }
@@ -6139,12 +6321,13 @@ function initKcAlpha() {
     window.LBR = {
       init: init, open: openLb, close: closeSheet, renderPage: renderPage,
       setDate: setDate, setTime: setTime,
-      kChip: kChip, kCustom: kCustom, kDel: kDel, tgl: tgl,
+      kChip: kChip, kCustom: kCustom, kDel: kDel, tgl: tgl, tCustom: tCustom, resetTap: resetTap,
       pToggle: pToggle, pAll: pAll, pNone: pNone, pAdd: pAdd, pDel: pDel,
       pRen: pRen, pRenSave: pRenSave, pRenOff: pRenOff,
       impToggle: impToggle, impTa: impTa,
       copy: doCopy, retry: retry,
       histUse: histUse, histCopy: histCopy, histDel: histDel,
+      rekapData: rekapData, rekapText: rekapText, rekapCopy: rekapCopy,
       expData: expData, impView: impView, impDataRun: impDataRun,
       build: buildText, parse: parseRoster,
       debugSet: function(obj) { D = sanitize(obj); saveLS('lemburV1', D); if (isOpen()) { renderSheet(); } }
@@ -6154,6 +6337,22 @@ function initKcAlpha() {
 
 
 
+
+  /* ================================================================
+      TOMBOL KEMBALI KE ATAS — muncul setelah halaman discroll > 400px
+      ================================================================ */
+  var scrollTopFab = $('scrollTopFab');
+  function updateScrollTopFab() {
+    if (!scrollTopFab) { return; }
+    var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+    scrollTopFab.classList.toggle('show', y > 400);
+  }
+  function scrollToTop() {
+    vibrate();
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+  }
+  window.addEventListener('scroll', updateScrollTopFab, { passive: true });
+  updateScrollTopFab();
 
   /* ================================================================
       PLUKAKANG 3.1 — NETWORK + SERVICE WORKER UPDATE UX
