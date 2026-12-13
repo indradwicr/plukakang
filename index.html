@@ -110,6 +110,9 @@
     --dockbg: rgba(18, 18, 24, 0.66);
     --docktab: rgba(235, 235, 245, 0.45);
     --katnoc: rgba(235, 235, 245, 0.22);
+    --fabbg: rgba(30, 30, 36, 0.94);
+    --fabfg: rgba(235, 235, 245, 0.62);
+    --fabbrd: rgba(255, 255, 255, 0.14);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
@@ -234,7 +237,10 @@ body::before {
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .sticky-search-bar.scrolled .bar-title { opacity: 1; transform: none; }
-.search-field { position: relative; display: flex; align-items: center; }
+.search-field { position: relative; display: flex; align-items: center;
+    /* Radius pengaman: kontainer ini harus TIDAK PERNAH tampak persegi di tema
+       mana pun — bg/border di atasnya otomatis mengikuti bentuk pill. */ 
+    border-radius: 999px; }
 .search-field > i { position: absolute; left: 14px; color: var(--text-light); font-size: 0.85rem; pointer-events: none; }
 .search-input {
     width: 100%; padding: 10px 40px 10px 38px;
@@ -888,18 +894,29 @@ body::before {
 .dock-tab:active { transform: scale(0.92); }
 .dock-tab.active { color: var(--acc); }
 .dock-tab-icon { font-size: 1.55rem; }
-.dock-brand-action {
-    flex: 0 0 68px; width: 68px; height: 68px;
+/* FAB pilih brand — mengambang di tepi kiri (menggantikan tombol kotak di dock).
+   Lingkaran glass tanpa frame persegi; material mengikuti tema via --fabbg.
+   PENTING (iOS Safari): -webkit-appearance:none wajib — tanpa itu iOS menggambar
+   tombol sistemnya (bentuk kotak) di belakang styling custom. backdrop-filter
+   sengaja DIBUANG: di sebagian versi iOS blur tidak mengikuti border-radius
+   sehingga muncul artefak kotak; latar lebih pekat menggantikan efek glassnya. */
+.brand-fab {
+    position: fixed; left: 12px; top: 75%;
+    width: 52px; height: 52px; border-radius: 50%;
     display: inline-flex; align-items: center; justify-content: center;
-    border: 1px solid var(--w14); border-radius: 50%;
-    background: var(--dockbg); color: var(--docktab); font-size: 1.55rem;
-    -webkit-backdrop-filter: saturate(1.8) blur(36px);
-    backdrop-filter: saturate(1.8) blur(36px);
-    box-shadow: inset 0 1px 0 var(--w16), 0 14px 44px var(--k60);
-    cursor: pointer;
+    -webkit-appearance: none; appearance: none;
+    -webkit-tap-highlight-color: transparent; outline: none;
+    -webkit-user-select: none; user-select: none;
+    background: var(--fabbg); color: var(--fabfg); font-size: 1.4rem;
+    border: 1px solid var(--fabbrd);
+    box-shadow: 0 10px 30px var(--k45);
+    cursor: pointer; z-index: 110;
+    transition: transform 0.15s ease;
+    transform: translateY(-50%);
 }
-.dock-brand-action:active { transform: scale(.92); }
-.dock-brand-action.active { color: var(--acc); background: var(--w16); }
+.brand-fab:active { transform: translateY(-50%) scale(.92); }
+.brand-fab.active { color: var(--acc); }
+.brand-fab[hidden] { display: none !important; }
 /* ===== TOAST (kapsul glass gelap) ===== */
 .toast-notification {
     position: fixed; bottom: calc(var(--dock-h) + 32px + env(safe-area-inset-bottom, 0px)); left: 50%;
@@ -1102,22 +1119,25 @@ table.kat-tbl td.kat-flash { background: var(--green-soft) !important; color: va
 
 /* bottom sheet "Daftar Sheet" — glass gelap */
 .katsheet-backdrop {
-    position: fixed; inset: 0; z-index: 120;
+    position: fixed; inset: 0; z-index: 95;
     background: var(--k50);
     opacity: 0; pointer-events: none; transition: opacity 0.28s ease;
 }
 .katsheet-backdrop.open { opacity: 1; pointer-events: auto; }
 .katsheet {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 130;
-    margin: 0 auto; max-width: 480px;
+    /* Melayang DI ATAS dock — nav bar tetap terlihat saat sheet brand terbuka. */
+    position: fixed; left: 12px; right: 12px;
+    bottom: calc(var(--dock-h) + 20px + env(safe-area-inset-bottom, 0px));
+    z-index: 130; margin: 0 auto; max-width: 480px;
     background: var(--sheetbg2);
     -webkit-backdrop-filter: blur(40px) saturate(1.8);
     backdrop-filter: blur(40px) saturate(1.8);
     border: 1px solid var(--w14);
-    border-bottom: none;
-    border-radius: 26px 26px 0 0; box-shadow: 0 -12px 60px var(--k65);
-    transform: translateY(106%); transition: transform 0.38s var(--spring);
-    padding: 8px 10px calc(16px + env(safe-area-inset-bottom, 0px));
+    border-radius: 26px; box-shadow: 0 18px 60px var(--k65);
+    transform: translateY(130%); transition: transform 0.38s var(--spring);
+    padding: 8px 10px 14px;
+    max-height: calc(100dvh - var(--dock-h) - 90px); overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
 }
 .katsheet.open { transform: translateY(0); }
 .katsheet-grab { width: 36px; height: 5px; border-radius: 99px; background: var(--grabbg); margin: 4px auto 12px; }
@@ -1674,6 +1694,9 @@ html[data-theme="light"] {
     --dockbg: rgba(255, 255, 255, 0.78);
     --docktab: rgba(55, 58, 72, 0.5);
     --katnoc: rgba(55, 58, 72, 0.32);
+    --fabbg: rgba(255, 255, 255, 0.97);
+    --fabfg: rgba(55, 58, 72, 0.72);
+    --fabbrd: #E8EBF0;
 }
 html[data-theme="light"] body::before {
     background:
@@ -1831,13 +1854,16 @@ html[data-theme="light"] .sticky-search-bar {
   box-shadow: none;
 }
 html[data-theme="light"] .search-field {
-  background: #fff; border: 1px solid #E8EBF0; box-shadow: none;
+  /* Plat persegi putih DIHAPUS (foto IMG_2502): latar #fff pada kontainer kotak
+     ini tampak sebagai frame di kedua ujung pill pencarian. Sekarang transparan
+     — pill digambar .search-input (radius 999px), kontainer tidak menggambar apa pun. */
+  background: transparent; border: 0; border-radius: 999px; box-shadow: none;
 }
 html[data-theme="light"] .bottom-dock {
-  background: rgba(255,255,255,.96);
-  border: 1px solid #E8EBF0;
-  box-shadow: 0 5px 22px rgba(25,35,50,.09);
-  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  /* Kontainer dock TANPA latar: plate persegi di tema terang berasal dari
+     latar kontainer yang tidak punya border-radius. Glass cukup di .dock-main. */
+  background: transparent; border: 0; box-shadow: none;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
 }
 html[data-theme="light"] .dock-lens {
   background: #EAF2FF;
@@ -1869,7 +1895,10 @@ html:not([data-theme="light"]) .brand-card {
 html:not([data-theme="light"]) .brand-card-icon {
   box-shadow: none;
 }
-.bottom-dock { border: 1px solid var(--separator); }
+/* Kontainer dock TANPA border/latar di SEMUA tema — border kotak pada rule ini
+   tampak sebagai frame di sekitar dock pada mode gelap (foto IMG_2500 user).
+   Tema light sudah dibersihkan di atas; glass & border cukup di .dock-main. */
+.bottom-dock { border: 0; background: transparent; box-shadow: none; }
 .brand-card, .icon-action-btn, .search-field, .bottom-dock {
   transition: background .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease;
 }
@@ -2209,8 +2238,6 @@ html:not([data-theme="light"]) .tools-badge i { color:rgba(255,255,255,.82) !imp
 .dock-tab { height:42px!important; padding:0 5px!important; }
 .dock-tab-icon { font-size:1.25rem!important; }
 .dock-lens { top:6px!important; height:42px!important; }
-.dock-brand-action { flex:0 0 54px!important; width:54px!important; height:54px!important; font-size:1.25rem!important; }
-.dock-brand-action[hidden] { display:none!important; }
 /* Remove the rectangular shell/frame around search; retain the rounded input itself. */
 #globalSearchBar,.sticky-search-bar { border:0!important; outline:0!important; box-shadow:none!important; }
 #globalSearchBar::before,#globalSearchBar::after,.sticky-search-bar::before,.sticky-search-bar::after { border:0!important; box-shadow:none!important; }
@@ -2274,20 +2301,38 @@ html:not([data-theme="light"]) .tools-badge i { color:rgba(255,255,255,.82) !imp
   border: 0 !important;
   box-shadow: none !important;
 }
-/* Bottom navigation harus selalu berada di atas elemen mengambang lain. */
+/* Bottom navigation di atas elemen mengambang (alfabet 90/91) tapi DI BAWAH
+   bottom sheet Brand Selector (backdrop 120, sheet 130).
+   Sebelumnya z-index 2147483000 membuat nav selalu menindih sheet. */
 nav.bottom-dock {
   position: fixed !important;
-  z-index: 2147483000 !important;
+  z-index: 100 !important;
   isolation: isolate !important;
 }
-nav.bottom-dock .dock-main,
-nav.bottom-dock .dock-brand-action {
+nav.bottom-dock .dock-main {
   position: relative;
   z-index: 1;
 }
 /* Sidebar alfabet tidak boleh menimpa navigasi bawah. */
 #alphabetNav { z-index: 90 !important; }
 #alphaBubble { z-index: 91 !important; }
+
+/* ===== iOS SAFARI (termasuk iOS 26 "Liquid Glass") =====
+   iOS menggambar 'lens' kaca sistem di sekitar elemen dengan backdrop-filter
+   dan juga di sekitar form control berlatar — lens-nya MELEBIHI ukuran elemen,
+   sehingga tampak sebagai frame persegi di belakang search bar, dock, dan tombol
+   (lihat foto iPhone user). Di iOS: blur dimatikan total + appearance form
+   control direset + latar elemen kunci dibuat pekat → tidak ada lagi kaca
+   sistem yang bisa digambar di luar elemen. Desktop/Android tak terkena blok ini. */
+@supports (-webkit-touch-callout: none) {
+  * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  input, button, select, textarea { -webkit-appearance: none !important; appearance: none !important; }
+  .dock-main { background: rgba(18, 18, 24, 0.97) !important; }
+  html[data-theme="light"] .dock-main { background: rgba(255, 255, 255, 0.97) !important; }
+  .katsheet, .sheet { background: rgba(18, 18, 23, 0.99) !important; }
+  html[data-theme="light"] .katsheet,
+  html[data-theme="light"] .sheet { background: rgba(252, 252, 254, 0.99) !important; }
+}
 </style>
 </head>
 <body>
@@ -2466,7 +2511,7 @@ Kembali</button>
     <div class="katsheet-backdrop" id="katsheetBackdrop"></div>
     <div class="katsheet" id="katsheetMenu" role="dialog" aria-label="Daftar sheet">
        <div class="katsheet-grab"></div>
-       <div class="katsheet-title">Pilih Cakupan Brand</div>
+       <div class="katsheet-title">Brand</div>
        <div id="katsheetRows"></div>
     </div>
 
@@ -2810,10 +2855,15 @@ Kembali</button>
       <i class="fas fa-wrench dock-tab-icon" aria-hidden="true"></i>
     </button>
   </div>
-  <button class="dock-brand-action" id="dock-home" type="button" onclick="switchTab('katalog'); openKatSheet();" aria-label="Pilih brand" title="Pilih brand">
-    <i class="fas fa-store" aria-hidden="true"></i>
-  </button>
 </nav>
+
+<!-- FAB PILIH BRAND — sengaja <div> (bukan <button>): iOS/iOS 26 Liquid Glass
+     menggambar chrome sistem berbentuk kotak di sekitar <button> berlatar,
+     sedangkan div tidak pernah digambar sistem → frame persegi mustahil muncul.
+     id dock-home dipertahankan agar logika switchTab/openBrandCategory tetap bekerja. -->
+<div class="brand-fab" id="dock-home" role="button" tabindex="0" onclick="switchTab('katalog'); openKatSheet();" aria-label="Pilih brand">
+  <i class="fas fa-store" aria-hidden="true"></i>
+</div>
 
 
 <script>
@@ -3076,6 +3126,8 @@ function renderBrandGrid() {
     TAB SWITCHING
     ================================================================ */
 function switchTab(tab) {
+    /* Sheet brand tertutup otomatis saat berpindah tab (dock kini di atas backdrop). */
+    try { closeKatSheet(); } catch (e) {}
     var prevView = currentView;
     var brandShortcut = $('dock-home');
     if (brandShortcut) brandShortcut.hidden = !(tab === 'katalog');
@@ -4232,6 +4284,9 @@ escapeHtml(item.konv) + '">' + item.konv + '</button>' : '-';
       if (c) switchSheet(c.dataset.sheet);
   });
   $('katMenuBtn').addEventListener('click', openKatSheet);
+  $('dock-home').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); switchTab('katalog'); openKatSheet(); }
+  });
   $('katsheetBackdrop').addEventListener('click', closeKatSheet);
   $('katsheetRows').addEventListener('click', function(e) {
       var r = e.target.closest('.kshrow');
@@ -6154,6 +6209,10 @@ function initKcAlpha() {
   /* ================================================================
       INIT
       ================================================================ */
+  /* Boot langsung ke Katalog — dipanggil paling awal & terlindungi try/catch
+     supaya error modul manapun tidak pernah membuat aplikasi terjebak di
+     halaman Home lama (renderKatalog aman dengan data kosong). */
+  try { switchTab('katalog'); } catch (e) { console.warn('Boot langsung ke Katalog gagal:', e); }
   renderBrandGrid();
   syncHomeKatSticky();
   positionLens(true);
